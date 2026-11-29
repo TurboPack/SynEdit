@@ -408,7 +408,7 @@ begin
       Inc(Run);
   end;
   // flags (g i m s u y d ...)
-  while FLine[Run].IsLetter do
+  while ToChar(FLine[Run]).IsLetter do
     Inc(Run);
 end;
 

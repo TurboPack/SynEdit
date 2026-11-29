@@ -510,7 +510,7 @@ begin
       StringProc(N);
     end;
   end
-  else if FLine[P].IsLetter then
+  else if ToChar(FLine[P]).IsLetter then
   begin
     // compiler directive / literal: #if, #available, #selector, #file, ...
     FTokenID := tkDirective;

@@ -74,6 +74,7 @@ contains
   Vcl.SynExportHTML in '..\..\..\Source\VCL\Vcl.SynExportHTML.pas',
   Vcl.SynExportRTF in '..\..\..\Source\VCL\Vcl.SynExportRTF.pas',
   Vcl.SynExportTeX in '..\..\..\Source\VCL\Vcl.SynExportTeX.pas',
+  Vcl.SynFunc in '..\..\..\Source\VCL\Vcl.SynFunc.pas',
   Vcl.SynMacroRecorder in '..\..\..\Source\VCL\Vcl.SynMacroRecorder.pas',
   Vcl.SynOmniSetupDialog in '..\..\..\Source\VCL\Vcl.SynOmniSetupDialog.pas' {SynOmniSynSetup},
   Vcl.SynPopupMenu in '..\..\..\Source\VCL\Vcl.SynPopupMenu.pas' {SynOmniSynSetup},

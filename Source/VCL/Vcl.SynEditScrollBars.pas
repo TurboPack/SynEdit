@@ -69,7 +69,8 @@ uses
   Vcl.SynEditMiscClasses,
   SynEditStrConst,
   SynEditKeyConstShared,
-  SynFunc;
+  SynFunc,
+  Vcl.SynFunc;
 
 function GetBarScrollInfo(Handle: THandle; AKind: TScrollBarKind): TScrollInfo;
 begin

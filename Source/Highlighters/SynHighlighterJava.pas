@@ -979,7 +979,7 @@ begin
     rsComment: CommentProc;
     rsDocument: CommentProc;
     else
-    if fLine[Run].IsLetterOrDigit and not CharInSet(fLine[Run], ['0'..'9']) then //Fiala
+    if ToChar(fLine[Run]).IsLetterOrDigit and not CharInSet(fLine[Run], ['0'..'9']) then //Fiala
       IdentProc
     else
     begin

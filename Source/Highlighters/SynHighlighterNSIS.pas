@@ -299,7 +299,7 @@ procedure TSynNSISSyn.BangProc;
 begin
   // '!define', '!include', ... compile-time commands. A bare '!' (e.g. as a
   // logical-not operator in an !if expression) is treated as a symbol.
-  if FLine[Run + 1].IsLetter then
+  if ToChar(FLine[Run + 1]).IsLetter then
   begin
     FTokenID := tkPreprocessor;
     Inc(Run);

@@ -95,6 +95,7 @@ uses
   SynEditHighlighter,
   SynEditStrConst,
   SynFunc,
+  Vcl.SynFunc,
   System.SysUtils;
 
 type

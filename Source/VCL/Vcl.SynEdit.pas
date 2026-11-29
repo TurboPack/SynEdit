@@ -1159,7 +1159,8 @@ uses
   Vcl.SynEditDragDrop,
   SynEditDragDropShared,
   SynEditDragDropWin,
-  SynEditSearch;
+  SynEditSearch,
+  Vcl.SynFunc;
 
 { TCustomSynEdit }
 
@@ -2537,7 +2538,7 @@ var
   function IsRowFullySelected(Row: TSynNativeInt; const RowStart: TBufferCoord): Boolean;
   var
     RowStop: TBufferCoord;
-    Index: NativeInt;
+    Index: TSynNativeInt;
     Sel: TSynSelection;
   begin
     if (eoNoSelection in FOptions) or (not Focused and FHideSelection) then

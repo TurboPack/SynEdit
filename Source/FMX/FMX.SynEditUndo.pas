@@ -19,7 +19,8 @@ interface
 uses
   FMX.SynEdit,
   SynEditTypes,
-  SynEditKeyCmds;
+  SynEditKeyCmds,
+  SynFunc;
 
 { Factory Method }
 function CreateSynEditUndo(Editor: TCustomFMXSynEdit): ISynEditUndo;
@@ -55,10 +56,10 @@ type
   private
     FEditor: TCustomFMXSynEdit;
     // Event handlers for TSynEditStringList
-    procedure LinePut(Sender: TObject; Index: NativeInt; const OldLine: string);
-    procedure LinesBeforeDeleted(Sender: TObject; Index, Count: NativeInt);
-    procedure LinesDeleted(Sender: TObject; Index, Count: NativeInt);
-    procedure LinesInserted(Sender: TObject; Index, Count: NativeInt);
+    procedure LinePut(Sender: TObject; Index: TSynNativeInt; const OldLine: string);
+    procedure LinesBeforeDeleted(Sender: TObject; Index, Count: TSynNativeInt);
+    procedure LinesDeleted(Sender: TObject; Index, Count: TSynNativeInt);
+    procedure LinesInserted(Sender: TObject; Index, Count: TSynNativeInt);
   protected
     function CreateCaretUndoItem(Editor: TObject): TSynUndoItem; override;
     procedure RestoreCaretAndSelection(Editor: TObject;
@@ -100,7 +101,7 @@ end;
 
 { Event handlers - hook into TSynEditStringList }
 
-procedure TSynEditUndo.LinePut(Sender: TObject; Index: NativeInt;
+procedure TSynEditUndo.LinePut(Sender: TObject; Index: TSynNativeInt;
   const OldLine: string);
 var
   Line: string;
@@ -118,7 +119,7 @@ begin
   end;
 end;
 
-procedure TSynEditUndo.LinesBeforeDeleted(Sender: TObject; Index, Count: NativeInt);
+procedure TSynEditUndo.LinesBeforeDeleted(Sender: TObject; Index, Count: TSynNativeInt);
 var
   I: NativeInt;
 begin
@@ -133,7 +134,7 @@ begin
   end;
 end;
 
-procedure TSynEditUndo.LinesDeleted(Sender: TObject; Index, Count: NativeInt);
+procedure TSynEditUndo.LinesDeleted(Sender: TObject; Index, Count: TSynNativeInt);
 var
   Item: TSynLinesDeletedUndoItem;
 begin
@@ -148,7 +149,7 @@ begin
   end;
 end;
 
-procedure TSynEditUndo.LinesInserted(Sender: TObject; Index, Count: NativeInt);
+procedure TSynEditUndo.LinesInserted(Sender: TObject; Index, Count: TSynNativeInt);
 var
   Item: TSynLinesInsertedUndoItem;
 begin

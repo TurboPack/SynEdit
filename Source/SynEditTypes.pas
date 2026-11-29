@@ -450,10 +450,12 @@ begin
 end;
 
 procedure TSynSelectedColor.Assign(Source: TPersistent);
+var
+  Src: TSynSelectedColor;
 begin
   if Source is TSynSelectedColor then
   begin
-    var Src := TSynSelectedColor(Source);
+    Src := TSynSelectedColor(Source);
     FBG := Src.FBG;
     FFG := Src.FFG;
     FOpacity := Src.Opacity;

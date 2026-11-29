@@ -2937,7 +2937,7 @@ end;
 
 function TCustomFMXSynEdit.IsPointInSelection(const BC: TBufferCoord): Boolean;
 var
-  Index: NativeInt;
+  Index: TSynNativeInt;
 begin
   Result := FSelections.FindSelection(BC, Index)
     and not FSelections[Index].IsEmpty;
@@ -3550,7 +3550,7 @@ end;
 
 procedure TCustomFMXSynEdit.CollapseAll;
 var
-  Index: NativeInt;
+  Index: TSynNativeInt;
 begin
   if not FUseCodeFolding then Exit;
   FAllFoldRanges.CollapseAll;
@@ -3582,7 +3582,7 @@ end;
 
 procedure TCustomFMXSynEdit.CollapseNearest;
 var
-  Index: NativeInt;
+  Index: TSynNativeInt;
 begin
   if not FUseCodeFolding then Exit;
   if FAllFoldRanges.FoldAroundLineEx(FSelection.Caret.Line, False, True, True, Index) then
@@ -3592,7 +3592,7 @@ end;
 
 procedure TCustomFMXSynEdit.UncollapseNearest;
 var
-  Index: NativeInt;
+  Index: TSynNativeInt;
 begin
   if not FUseCodeFolding then Exit;
   if FAllFoldRanges.CollapsedFoldStartAtLine(FSelection.Caret.Line, Index) then
@@ -3602,7 +3602,7 @@ end;
 
 procedure TCustomFMXSynEdit.CollapseLevel(Level: Integer);
 var
-  Index: NativeInt;
+  Index: TSynNativeInt;
 begin
   if not FUseCodeFolding then Exit;
   FAllFoldRanges.CollapseLevel(Level);

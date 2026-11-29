@@ -374,7 +374,8 @@ uses
   Vcl.Controls,
   SynEditTypes,
   SynFunc,
-  SynUnicodeShared;
+  SynUnicodeShared,
+  Vcl.SynFunc;
 
 resourcestring
   rsLocalizedControlType = 'editor';

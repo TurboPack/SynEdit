@@ -563,7 +563,8 @@ uses
   System.UITypes,
   SynEditTextBuffer,
   SynEditMiscProcs,
-  SynEditKeyConstShared;
+  SynEditKeyConstShared,
+  Vcl.SynFunc;
 
 const
   TextHeightString = 'CompletionProposal';

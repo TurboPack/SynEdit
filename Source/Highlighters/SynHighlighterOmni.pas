@@ -444,7 +444,7 @@ begin
     FTokenID := tkString;
     repeat
       Inc(Run);
-    until not FLine[Run].IsLetterOrDigit;
+    until not ToChar(FLine[Run]).IsLetterOrDigit;
   end
   else
   if FDetectPreprocessor then
@@ -721,7 +721,7 @@ begin
     FTokenID := tkVariable;
     repeat
       Inc(Run);
-    until not (FLine[Run].IsLetterOrDigit or (FLine[Run] = '_'));
+    until not (ToChar(FLine[Run]).IsLetterOrDigit or (FLine[Run] = '_'));
   end
   else
 (*
@@ -753,7 +753,7 @@ begin
       Inc(Run);
     end;
     { zkontroluju, jestli je to po��d ��slo t�eba takov� $Default bralo prvn� 4 znaky jako hex }
-    if FLine[Run].IsLetter then
+    if ToChar(FLine[Run]).IsLetter then
       FTokenID := tkUnknown;
   end
   else
@@ -1258,7 +1258,7 @@ begin
   ch := FLine[Run];
   { in MathLab is v' vector and not string }
   if FVectorSupport and (ch = '''') then
-    if (Run > 0) and FLine[Run - 1].IsLetter then
+    if (Run > 0) and ToChar(FLine[Run - 1]).IsLetter then
     begin
       Inc(Run);
       Exit;
@@ -1357,10 +1357,10 @@ begin
   end
   else
   {PowerShell attribute in square brackets}
-  if (csPwShell in FComments) and (Run>0) and (FLine[Run-1] = '[') and FLine[Run].IsLetter then
+  if (csPwShell in FComments) and (Run>0) and (FLine[Run-1] = '[') and ToChar(FLine[Run]).IsLetter then
   begin
     FTokenID := tkAttribute;
-    while FLine[Run].IsLetterOrDigit do Inc(Run);
+    while ToChar(FLine[Run]).IsLetterOrDigit do Inc(Run);
   end
   else
   begin

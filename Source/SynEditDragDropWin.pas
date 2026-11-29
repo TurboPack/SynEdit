@@ -245,7 +245,14 @@ var
   SpanStyle: string;
   FragmentStart, FragmentEnd: NativeInt;
   Header: string;
+  HeaderLen: NativeInt;
   UTF8Fragment: TBytes;
+  HTMLStartBytes: TBytes;
+  HTMLEndBytes: TBytes;
+  StartHTMLOfs: NativeInt;
+  EndHTMLOfs: NativeInt;
+  HeaderBytes: TBytes;
+  Pos: NativeInt;
 const
   CrLf = #13#10;
   HeaderTemplate =
@@ -263,7 +270,7 @@ begin
   if not Assigned(AHighlighter) or (AText = '') then
     Exit;
 
-  Lines := AText.Split([#13#10, #10, #13]);
+  Lines := AText.Split([#13#10, #10, #13], 3, TStringSplitOptions.None);
 
   HTML := TStringBuilder.Create;
   try
@@ -326,27 +333,27 @@ begin
 
     // Calculate CF_HTML offsets
     // Header has fixed-length placeholders (%.10d = 10 digits)
-    var HeaderLen := Length(TEncoding.UTF8.GetBytes(
+    HeaderLen := Length(TEncoding.UTF8.GetBytes(
       Format(HeaderTemplate, [0, 0, 0, 0])));
-    var HTMLStartBytes := TEncoding.UTF8.GetBytes(HTMLStart + FragStart);
-    var HTMLEndBytes := TEncoding.UTF8.GetBytes(FragEnd + HTMLEnd);
-    var StartHTMLOfs := HeaderLen;
+    HTMLStartBytes := TEncoding.UTF8.GetBytes(HTMLStart + FragStart);
+    HTMLEndBytes := TEncoding.UTF8.GetBytes(FragEnd + HTMLEnd);
+    StartHTMLOfs := HeaderLen;
 
     FragmentStart := StartHTMLOfs + Length(TEncoding.UTF8.GetBytes(HTMLStart))
       + Length(TEncoding.UTF8.GetBytes(FragStart));
     FragmentEnd := FragmentStart + Length(UTF8Fragment);
-    var EndHTMLOfs := FragmentEnd + Length(TEncoding.UTF8.GetBytes(FragEnd))
+    EndHTMLOfs := FragmentEnd + Length(TEncoding.UTF8.GetBytes(FragEnd))
       + Length(TEncoding.UTF8.GetBytes(HTMLEnd));
 
     Header := Format(HeaderTemplate, [StartHTMLOfs, EndHTMLOfs,
       FragmentStart, FragmentEnd]);
 
     // Assemble final bytes
-    var HeaderBytes := TEncoding.UTF8.GetBytes(Header);
+    HeaderBytes := TEncoding.UTF8.GetBytes(Header);
     SetLength(Result, Length(HeaderBytes) + Length(HTMLStartBytes)
       + Length(UTF8Fragment) + Length(HTMLEndBytes) + 1); // +1 for null
 
-    var Pos := 0;
+    Pos := 0;
     Move(HeaderBytes[0], Result[Pos], Length(HeaderBytes));
     Inc(Pos, Length(HeaderBytes));
     Move(HTMLStartBytes[0], Result[Pos], Length(HTMLStartBytes));

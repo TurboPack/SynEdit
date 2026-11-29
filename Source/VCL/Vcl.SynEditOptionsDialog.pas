@@ -275,7 +275,7 @@ uses
   System.UITypes,
   SynEditKeyConstShared,
   SynEditMiscProcs,
-  SynFunc;
+  Vcl.SynFunc;
 
 { TSynEditOptionsDialog }
 

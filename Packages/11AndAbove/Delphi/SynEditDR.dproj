@@ -194,6 +194,7 @@
         <DCCReference Include="..\..\..\Source\VCL\Vcl.SynExportHTML.pas"/>
         <DCCReference Include="..\..\..\Source\VCL\Vcl.SynExportRTF.pas"/>
         <DCCReference Include="..\..\..\Source\VCL\Vcl.SynExportTeX.pas"/>
+        <DCCReference Include="..\..\..\Source\VCL\Vcl.SynFunc.pas"/>
         <DCCReference Include="..\..\..\Source\VCL\Vcl.SynMacroRecorder.pas"/>
         <DCCReference Include="..\..\..\Source\VCL\Vcl.SynOmniSetupDialog.pas">
             <Form>SynOmniSynSetup</Form>

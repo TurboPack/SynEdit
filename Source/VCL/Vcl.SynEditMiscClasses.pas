@@ -825,7 +825,8 @@ uses
   SynEditMiscProcs,
   SynEditCodeFolding,
   Vcl.SynEdit,
-  SynEditTextBuffer;
+  SynEditTextBuffer,
+  Vcl.SynFunc;
 
 {$REGION 'TSynSelectedColor - now in SynEditTypes.pas'}
 {$ENDREGION}

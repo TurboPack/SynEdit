@@ -3,13 +3,13 @@
         <ProjectGuid>{24481DCC-AF6B-4F56-97E4-89F4C142AB57}</ProjectGuid>
     </PropertyGroup>
     <ItemGroup>
+        <Projects Include="SynEditSharedDR.dproj">
+            <Dependencies/>
+        </Projects>
         <Projects Include="SynEditDR.dproj">
             <Dependencies/>
         </Projects>
         <Projects Include="SynEditDD.dproj">
-            <Dependencies/>
-        </Projects>
-        <Projects Include="SynEditDR.dproj">
             <Dependencies/>
         </Projects>
     </ItemGroup>
@@ -20,6 +20,15 @@
             <Default.Personality/>
         </BorlandProject>
     </ProjectExtensions>
+    <Target Name="SynEditSharedDR">
+        <MSBuild Projects="SynEditSharedDR.dproj"/>
+    </Target>
+    <Target Name="SynEditSharedDR:Clean">
+        <MSBuild Projects="SynEditSharedDR.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="SynEditSharedDR:Make">
+        <MSBuild Projects="SynEditSharedDR.dproj" Targets="Make"/>
+    </Target>
     <Target Name="SynEditDR">
         <MSBuild Projects="SynEditDR.dproj"/>
     </Target>
@@ -39,13 +48,13 @@
         <MSBuild Projects="SynEditDD.dproj" Targets="Make"/>
     </Target>
     <Target Name="Build">
-        <CallTarget Targets="SynEditDR;SynEditDD;SynEditDR"/>
+        <CallTarget Targets="SynEditSharedDR;SynEditDR;SynEditDD"/>
     </Target>
     <Target Name="Clean">
-        <CallTarget Targets="SynEditDR:Clean;SynEditDD:Clean;SynEditDR:Clean"/>
+        <CallTarget Targets="SynEditSharedDR:Clean;SynEditDR:Clean;SynEditDD:Clean"/>
     </Target>
     <Target Name="Make">
-        <CallTarget Targets="SynEditDR:Make;SynEditDD:Make;SynEditDR:Make"/>
+        <CallTarget Targets="SynEditSharedDR:Make;SynEditDR:Make;SynEditDD:Make"/>
     </Target>
     <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
 </Project>

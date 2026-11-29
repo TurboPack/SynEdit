@@ -24,7 +24,8 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   SynEditTypes,
-  SynEditMiscProcs;
+  SynEditMiscProcs,
+  SynFunc;
 
 type
   TSynSelStorage = record
@@ -74,7 +75,7 @@ type
     procedure DeleteSelection(Index: NativeInt);
     function FindCaret(const ACaret: TBufferCoord): NativeInt;
     function FindSelection(const BC: TBufferCoord;
-      var Index: NativeInt): Boolean;
+      var Index: TSynNativeInt): Boolean;
     procedure MouseSelection(const Sel: TSynSelection);
     procedure ColumnSelection(Anchor, ACaret: TBufferCoord; LastPosX: NativeInt = 0);
     procedure Merge;
@@ -113,9 +114,6 @@ type
 
 implementation
 
-uses
-  SynFunc;
-
 { TSynSelStorage }
 
 procedure TSynSelStorage.Clear;
@@ -151,7 +149,7 @@ function TSynSelectionsBase.AddCaret(const ACaret: TBufferCoord;
   IsBase: Boolean): Boolean;
 var
   Sel: TSynSelection;
-  Index: NativeInt;
+  Index: TSynNativeInt;
 begin
   Result := False;
   if FindSelection(ACaret, Index) then
@@ -377,7 +375,7 @@ end;
 
 function TSynSelectionsBase.FindCaret(const ACaret: TBufferCoord): NativeInt;
 var
-  Index: NativeInt;
+  Index: TSynNativeInt;
 begin
   if FSelections.Count = 0 then Exit(-1);
 
@@ -395,7 +393,7 @@ begin
 end;
 
 function TSynSelectionsBase.FindSelection(const BC: TBufferCoord;
-  var Index: NativeInt): Boolean;
+  var Index: TSynNativeInt): Boolean;
 begin
   if FSelections.BinarySearch(TSynSelection.Create(BC, BC, BC), Index) then
     Exit(True);
@@ -582,10 +580,12 @@ begin
 end;
 
 procedure TSynSelectionsBase.MouseSelection(const Sel: TSynSelection);
+var
+  Index: NativeInt;
 begin
   if FSelections.Count <= 1 then Exit;
 
-  for var Index := FSelections.Count - 1 downto 0 do
+  for Index := FSelections.Count - 1 downto 0 do
   begin
     if Index = FActiveSelIndex then
       Continue;
@@ -598,9 +598,10 @@ function TSynSelectionsBase.PartSelectionsForRow(
   const RowStart, RowEnd: TBufferCoord): TSynSelectionArray;
 var
   Sel: TSynSelection;
+  Index: NativeInt;
 begin
   Result := [];
-  for var Index := 0 to FSelections.Count - 1 do
+  for Index := 0 to FSelections.Count - 1 do
   begin
     Sel := FSelections.List[Index].Normalized;
     if Sel.Stop < RowStart then
@@ -642,7 +643,7 @@ function TSynSelectionsBase.RowHasCaret(ARow, ALine: NativeInt): Boolean;
 
 var
   Sel: TSynSelection;
-  Index: NativeInt;
+  Index: TSynNativeInt;
 begin
   FindSelection(BufferCoord(1, ALine), Index);
 

@@ -390,6 +390,7 @@ begin
     OldModified := GetModified;
     OldChangeNumber := Item.ChangeNumber;
 
+{$IF CompilerVersion < 31}FKeepGoing := False;{$ENDIF}
     repeat
       Item := FUndoList.Extract;
       LastItem := Item;
@@ -440,6 +441,7 @@ begin
     OldModified := GetModified;
     OldChangeNumber := Item.ChangeNumber;
 
+{$IF CompilerVersion < 31}FKeepGoing := False;{$ENDIF}
     repeat
       Item := FRedoList.Extract;
       LastItemHasGroupBreak := Item.GroupBreak;

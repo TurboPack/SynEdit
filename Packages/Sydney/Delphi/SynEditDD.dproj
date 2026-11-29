@@ -7,7 +7,8 @@
         <MainSource>SynEditDD.dpk</MainSource>
         <Platform Condition="'$(Platform)'==''">Win32</Platform>
         <ProjectGuid>{6E21797B-4D50-4028-9D52-05CDFE6CEAEA}</ProjectGuid>
-        <ProjectVersion>19.2</ProjectVersion>
+        <ProjectName Condition="'$(ProjectName)'==''">SynEditDD</ProjectName>
+        <ProjectVersion>20.5</ProjectVersion>
         <TargetedPlatforms>1</TargetedPlatforms>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
@@ -44,17 +45,23 @@
         <SanitizedProjectName>SynEditDD</SanitizedProjectName>
         <DCC_BpiOutput>..\cpp\$(Platform)\$(Config)</DCC_BpiOutput>
         <DCC_CBuilderOutput>All</DCC_CBuilderOutput>
+        <DCC_COMBINING_SIGNED_UNSIGNED64>true</DCC_COMBINING_SIGNED_UNSIGNED64>
         <DCC_DcuOutput>.\$(Platform)\$(Config)</DCC_DcuOutput>
         <DCC_Description>TurboPack SynEdit Delphi designtime package</DCC_Description>
+        <DCC_EXPLICIT_STRING_CAST>true</DCC_EXPLICIT_STRING_CAST>
+        <DCC_EXPLICIT_STRING_CAST_LOSS>true</DCC_EXPLICIT_STRING_CAST_LOSS>
         <DCC_HppOutput>..\cpp\$(Platform)\$(Config)</DCC_HppOutput>
+        <DCC_IMMUTABLE_STRINGS>true</DCC_IMMUTABLE_STRINGS>
+        <DCC_IMPLICIT_CONVERSION_LOSS>true</DCC_IMPLICIT_CONVERSION_LOSS>
+        <DCC_IMPLICIT_INTEGER_CAST_LOSS>true</DCC_IMPLICIT_INTEGER_CAST_LOSS>
         <DCC_ImageBase>00400000</DCC_ImageBase>
-        <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;Vcl;Winapi;$(DCC_Namespace)</DCC_Namespace>
         <DCC_ObjOutput>..\cpp\$(Platform)\$(Config)</DCC_ObjOutput>
         <DCC_OutputNeverBuildDcps>true</DCC_OutputNeverBuildDcps>
+        <DCC_UNSAFE_VOID_POINTER>true</DCC_UNSAFE_VOID_POINTER>
         <DCC_UnitSearchPath>..\..\..\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_WriteableConstants>true</DCC_WriteableConstants>
         <DesignOnlyPackage>true</DesignOnlyPackage>
-        <DllSuffix>270</DllSuffix>
+        <DllSuffix>$(Auto)</DllSuffix>
         <GenDll>true</GenDll>
         <GenPackage>true</GenPackage>
         <SkipResGeneration>false</SkipResGeneration>
@@ -62,7 +69,6 @@
         <VerInfo_Locale>1031</VerInfo_Locale>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_Win32)'!=''">
-        <DCC_Namespace>System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;$(DCC_Namespace)</DCC_Namespace>
         <DCC_UsePackage>SynEdit_RXE6;SynEditDR;$(DCC_UsePackage)</DCC_UsePackage>
         <Icon_MainIcon>SynEditDD.ico</Icon_MainIcon>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
@@ -94,16 +100,17 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
-        <DCCReference Include="..\..\..\Source\SynEditReg.dcr"/>
+        <DCCReference Include="..\..\..\Source\VCL\Vcl.SynEditReg.dcr"/>
         <DCCReference Include="designide.dcp"/>
         <DCCReference Include="SynEditDR.dcp"/>
-        <DCCReference Include="..\..\..\Source\SynEditActionsResource.pas">
+        <DCCReference Include="..\..\..\Source\VCL\DesignTimeEditors\SynDelphiIDEImporter.pas"/>
+        <DCCReference Include="..\..\..\Source\Highlighters\SynHighlighterManager.pas"/>
+        <DCCReference Include="..\..\..\Source\VCL\Vcl.SynEditActionsResource.pas">
             <Form>SynEditActions</Form>
             <DesignClass>TDataModule</DesignClass>
         </DCCReference>
-        <DCCReference Include="..\..\..\Source\SynEditPropertyReg.pas"/>
-        <DCCReference Include="..\..\..\Source\SynEditReg.pas"/>
-        <DCCReference Include="..\..\..\Source\Highlighters\SynHighlighterManager.pas"/>
+        <DCCReference Include="..\..\..\Source\VCL\Vcl.SynEditPropertyReg.pas"/>
+        <DCCReference Include="..\..\..\Source\VCL\Vcl.SynEditReg.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

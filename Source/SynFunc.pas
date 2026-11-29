@@ -77,6 +77,11 @@ type
     class function FromRect(const ASource: TRect): TRectF; static; inline;
   end;
 
+{$IF COMPILERVERSION < 32}TThreadHelper = class helper for TThread
+  public
+    class procedure ForceQueue(const AThread: TThread; const AThreadProc: TThreadProcedure; ADelay: Integer = 0); overload; static;
+  end;{$IFEND}
+
   TStringsHelper = class helper for TStrings
   strict private
     {$IF COMPILERVERSION < 31}function GetUseLocale: Boolean; inline;{$IFEND}
@@ -96,46 +101,6 @@ type
     property ObjectsNative[const AIndex: NativeInt]: TObject read GetObjectsNative write SetObjectsNative;
   end;
 
-{$IF COMPILERVERSION < 34}TControlHelper = class helper for TControl
-  strict private
-    {$IF COMPILERVERSION < 33}function GetCurrentPPI: Integer;{$IFEND}
-  public
-    {$IF COMPILERVERSION < 34}function ClientToScreen(const ARect: TRect): TRect; overload;{$IFEND}
-    {$IF COMPILERVERSION < 32}function FCurrentPPI: Integer;{$IFEND}
-    {$IF COMPILERVERSION < 31}procedure ScaleForPPI(ANewPPI: Integer);{$IFEND}
-    {$IF COMPILERVERSION < 33}property CurrentPPI: Integer read GetCurrentPPI;{$IFEND}
-  end;{$IFEND}
-
-{$IF COMPILERVERSION < 34}TScreenHelper = class helper for TScreen
-  public
-    function DefaultPixelsPerInch: Integer;
-  end;{$IFEND}
-
-{$IF COMPILERVERSION < 32}TThreadHelper = class helper for TThread
-  public
-    class procedure ForceQueue(const AThread: TThread; const AThreadProc: TThreadProcedure; ADelay: Integer = 0); overload; static;
-  end;{$IFEND}
-
-{$IF COMPILERVERSION < 33}TCustomStyleServicesHelper = class helper for TCustomStyleServices
-  public
-    function DrawElement(ADC: HDC; ADetails: TThemedElementDetails; const AR: TRect; AClipRect: PRect = nil; ADPI: Integer = 0): Boolean; overload;
-  end;{$IFEND}
-
-{$IF COMPILERVERSION < 36}TFontHelper = class helper for TFont
-  strict private
-{$IF COMPILERVERSION < 36}function GetIsDPIRelated: Boolean;{$IFEND}
-{$IF COMPILERVERSION < 36}function GetIsScreenFont: Boolean;{$IFEND}
-{$IF COMPILERVERSION < 36}procedure SetIsDPIRelated(const AValue: Boolean);{$IFEND}
-{$IF COMPILERVERSION < 36}procedure SetIsScreenFont(const AValue: Boolean);{$IFEND}
-  public
-{$IF COMPILERVERSION < 36}property IsDPIRelated: Boolean read GetIsDPIRelated write SetIsDPIRelated;{$IFEND}
-{$IF COMPILERVERSION < 36}property IsScreenFont: Boolean read GetIsScreenFont write SetIsScreenFont;{$IFEND}
-  end;{$IFEND}
-
-{$IF COMPILERVERSION < 34}function StyleServices(AControl: TControl = nil): TCustomStyleServices;{$IFEND}
-
-{$IF COMPILERVERSION < 33}function GetSystemMetricsForDpi(nIndex: Integer; dpi: UINT): Integer; stdcall;{$IFEND}
-
 function Bounds(ALeft, ATop, ARight, ABottom: Int64): TRect; overload;inline;
 
 procedure InflateRect(var ARect: TRect; const ADX, ADY: Int64); overload; inline;
@@ -153,9 +118,11 @@ function RoundNative(const AValue: Real): NativeInt; inline;
 function RoundSyn(const AValue: Real): TSynNativeInt; inline;
 function Round32(const AValue: Real): Int32; inline;
 
-function Trunc32(const AValue: Real): Int32;  inline;
+function Trunc32(const AValue: Real): Int32;  inline; //This function is only needed for XE7.
 
 function StringOfChar(AChar: Char; const ACount: Int64): string; overload; inline;
+
+function ToChar(const AValue: Char): Char; inline;
 
 function ToUInt8(const AValue: Int64): UInt8; overload; inline;
 function ToUInt8(const AValue: Int32): UInt8; overload; inline;
@@ -258,6 +225,11 @@ begin
   Result := TRectF.Create(ASource.Left, ASource.Top, ASource.Right, ASource.Bottom);
 end;
 
+{$IF COMPILERVERSION < 32}class procedure TThreadHelper.ForceQueue(const AThread: TThread; const AThreadProc: TThreadProcedure; ADelay: Integer);
+begin
+  TThread.Queue(AThread, AThreadProc);
+end;{$ENDIF}
+
 { TStringsHelper }
 
 procedure TStringsHelper.DeleteNative(const AIndex: NativeInt);
@@ -309,79 +281,6 @@ begin
 end;{$IFEND}
 
 { TControlHelper }
-
-{$IF COMPILERVERSION < 34}function TControlHelper.ClientToScreen(const ARect: TRect): TRect;
-var
-  lOrigin: TPoint;
-begin
-  Result := ARect;
-  lOrigin := ClientOrigin;
-  OffsetRect(Result, lOrigin.X, lOrigin.Y);
-end;{$IFEND}
-
-{$IF COMPILERVERSION < 32}function TControlHelper.FCurrentPPI: Integer;
-begin
-  Result := Screen.PixelsPerInch;
-end;{$IFEND}
-
-{$IF COMPILERVERSION < 33}function TControlHelper.GetCurrentPPI: Integer;
-begin
-  Result := Screen.PixelsPerInch;
-end;{$IFEND}
-
-{$IF COMPILERVERSION < 31}procedure TControlHelper.ScaleForPPI(ANewPPI: Integer);
-begin
-end;{$IFEND}
-
-{ TScreenHelper }
-
-{$IF COMPILERVERSION < 34}function TScreenHelper.DefaultPixelsPerInch: Integer;
-begin
-  Result := Winapi.Windows.USER_DEFAULT_SCREEN_DPI;
-end;{$IFEND}
-
-{$IF COMPILERVERSION < 32}class procedure TThreadHelper.ForceQueue(const AThread: TThread; const AThreadProc: TThreadProcedure; ADelay: Integer);
-begin
-  TThread.Queue(AThread, AThreadProc);
-end;{$IFEND}
-
-{ TCustomStyleServicesHelper }
-
-{$IF COMPILERVERSION < 33}function TCustomStyleServicesHelper.DrawElement(ADC: HDC; ADetails: TThemedElementDetails; const AR: TRect; AClipRect: PRect; ADPI: Integer): Boolean;
-begin
-  Result := DrawElement(ADC, ADetails, AR, AClipRect);
-end;{$IFEND}
-
-{ TFontHelper }
-
-{$IF COMPILERVERSION < 36}function TFontHelper.GetIsDPIRelated: Boolean;
-begin
-  Result := False;
-end;{$IFEND}
-
-{$IF COMPILERVERSION < 36}function TFontHelper.GetIsScreenFont: Boolean;
-begin
-  Result := False;
-end;{$IFEND}
-
-{$IF COMPILERVERSION < 36}procedure TFontHelper.SetIsDPIRelated(const AValue: Boolean);
-begin
-end;{$IFEND}
-
-{$IF COMPILERVERSION < 36}procedure TFontHelper.SetIsScreenFont(const AValue: Boolean);
-begin
-end;{$IFEND}
-
-{$IF COMPILERVERSION < 34}function StyleServices(AControl: TControl): TCustomStyleServices;
-begin
-  Result := Vcl.Themes.StyleServices;
-end;{$IFEND}
-
-{$IF COMPILERVERSION < 33}
-{$WARN SYMBOL_PLATFORM OFF}
-function GetSystemMetricsForDpi(nIndex: Integer; dpi: UINT): Integer; stdcall; external 'user32.dll' name 'GetSystemMetricsForDpi' delayed;
-{$WARN SYMBOL_PLATFORM ON}
-{$IFEND}
 
 function Bounds(ALeft, ATop, ARight, ABottom: Int64): TRect;
 begin
@@ -464,6 +363,11 @@ end;
 function StringOfChar(AChar: Char; const ACount: Int64): string;
 begin
   Result := System.StringOfChar(AChar, Int32(ACount));
+end;
+
+function ToChar(const AValue: Char): Char;
+begin
+  Result := AValue;
 end;
 
 function ToUInt8(const AValue: Int64): UInt8;

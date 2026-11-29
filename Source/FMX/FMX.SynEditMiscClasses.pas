@@ -183,7 +183,8 @@ uses
   System.UIConsts,
   FMX.SynEdit,
   FMX.SynEditRenderer,
-  SynEditCodeFolding;
+  SynEditCodeFolding,
+  SynFunc;
 
 { TSynFMXEditMark }
 
@@ -323,7 +324,7 @@ end;
 procedure TSynFMXGutterBand.DoClick(Button: TMouseButton; X, Y: Single; Row, Line: NativeInt);
 var
   Editor: TCustomFMXSynEdit;
-  Index: NativeInt;
+  Index: TSynNativeInt;
   I, BmkX, BmkY: NativeInt;
 begin
   if Assigned(FOnClick) then
@@ -436,7 +437,7 @@ var
   Editor: TCustomFMXSynEdit;
   Renderer: TSynFMXRenderer;
   Row, Line: NativeInt;
-  Index: NativeInt;
+  Index: TSynNativeInt;
   Y, X, ShapeSize, Margin: Single;
   rcFold: TRectF;
   FoldRange: TSynFoldRange;
