@@ -125,7 +125,7 @@ implementation
 
 uses
   {$IF Defined(MSWINDOWS) and not Defined(SYN_SHARED)}
-  Registry,
+  System.Win.Registry,
   {$ENDIF}
   SynEditStrConst;
 

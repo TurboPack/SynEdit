@@ -57,6 +57,7 @@ contains
   Vcl.SynEditKeyCmdsEditor in '..\..\..\Source\VCL\Vcl.SynEditKeyCmdsEditor.pas' {SynEditKeystrokesEditorForm},
   Vcl.SynEditKeyConst in '..\..\..\Source\VCL\Vcl.SynEditKeyConst.pas',
   Vcl.SynEditMiscClasses in '..\..\..\Source\VCL\Vcl.SynEditMiscClasses.pas',
+  Vcl.SynEditMiscProcs in '..\..\..\Source\VCL\Vcl.SynEditMiscProcs.pas',
   Vcl.SynEditOptionsDialog in '..\..\..\Source\VCL\Vcl.SynEditOptionsDialog.pas' {fmEditorOptionsDialog},
   Vcl.SynEditPlugins in '..\..\..\Source\VCL\Vcl.SynEditPlugins.pas',
   Vcl.SynEditPrint in '..\..\..\Source\VCL\Vcl.SynEditPrint.pas',

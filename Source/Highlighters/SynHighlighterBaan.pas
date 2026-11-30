@@ -49,7 +49,7 @@ uses
   {$ENDIF}
   System.UITypes,
   {$IF Defined(MSWINDOWS) and not Defined(SYN_SHARED)}
-  Registry,
+  System.WIn.Registry,
   {$ENDIF}
   SynEditTypes,
   SynEditHighlighter,

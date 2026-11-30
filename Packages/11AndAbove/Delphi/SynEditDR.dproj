@@ -173,6 +173,7 @@
         </DCCReference>
         <DCCReference Include="..\..\..\Source\VCL\Vcl.SynEditKeyConst.pas"/>
         <DCCReference Include="..\..\..\Source\VCL\Vcl.SynEditMiscClasses.pas"/>
+        <DCCReference Include="..\..\..\Source\VCL\Vcl.SynEditMiscProcs.pas"/>
         <DCCReference Include="..\..\..\Source\VCL\Vcl.SynEditOptionsDialog.pas">
             <Form>fmEditorOptionsDialog</Form>
         </DCCReference>

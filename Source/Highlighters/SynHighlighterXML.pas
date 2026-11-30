@@ -56,7 +56,7 @@ uses
   {$ENDIF}
   System.UITypes,
   {$IF Defined(MSWINDOWS) and not Defined(SYN_SHARED)}
-  Registry,
+  System.Win.Registry,
   {$ENDIF}
   SynFunc,
   SynEditCodeFolding,

@@ -43,7 +43,7 @@ interface
 uses
   System.UITypes,
   {$IF Defined(MSWINDOWS) and not Defined(SYN_SHARED)}
-  Registry,
+  System.Win.Registry,
   {$ENDIF}
   {$IFDEF MSWINDOWS}
   Winapi.Windows, // registry constants

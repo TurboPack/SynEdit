@@ -28,7 +28,6 @@ interface
 uses
   {$IF Defined(MSWINDOWS) and not Defined(SYN_SHARED)}
   Winapi.Windows,
-  Vcl.Graphics,
   System.Win.Registry,
   {$ENDIF}
   System.SysUtils,
@@ -247,6 +246,7 @@ implementation
 
 uses
   System.Character,
+  System.UIConsts,
   SynEditMiscProcs,
   SynEditStrConst,
   SynEditTextBuffer;
@@ -521,7 +521,7 @@ const
               if ValueExists('Foreground Color')
                 then fgColor := Pal16[ReadInteger('Foreground Color')]
               else if ValueExists('Foreground Color New') then
-                fgColor := StringToColor(ReadString('Foreground Color New'))
+                fgColor := System.UIConsts.StringToColor(ReadString('Foreground Color New'))
               else
                 Exit;
               if ValueExists('Background Color')

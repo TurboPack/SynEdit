@@ -100,12 +100,6 @@ function GetEncoding(const FileName: string; out WithBOM: Boolean): TEncoding; o
 function GetEncoding(Stream: TStream; out WithBOM: Boolean): TEncoding; overload;
 
 {$IFDEF MSWINDOWS}
-{$IFNDEF SYN_SHARED}
-function ClipboardProvidesText: Boolean;
-function GetClipboardText: string;
-procedure SetClipboardText(const Text: string);
-{$ENDIF ~SYN_SHARED}
-
 { misc functions }
 function IsWideCharMappableToAnsi(const WC: WideChar): Boolean;
 
@@ -118,9 +112,6 @@ implementation
 uses
   SynEditTextBuffer,
   SynFunc,
-  {$IF Defined(MSWINDOWS) and not Defined(SYN_SHARED)}
-  Vcl.Clipbrd,
-  {$ENDIF}
   System.Math,
   System.SysConst,
   System.RTLConsts;
@@ -375,23 +366,6 @@ begin
 end;
 
 {$IFDEF MSWINDOWS}
-{$IFNDEF SYN_SHARED}
-function ClipboardProvidesText: Boolean;
-begin
-  Result := IsClipboardFormatAvailable(CF_UNICODETEXT);
-end;
-
-function GetClipboardText: string;
-begin
-  Result := Clipboard.AsText;
-end;
-
-procedure SetClipboardText(const Text: string);
-begin
-  Clipboard.AsText := Text;
-end;
-{$ENDIF ~SYN_SHARED}
-
 function IsWideCharMappableToAnsi(const WC: WideChar): Boolean;
 var
   UsedDefaultChar: BOOL;

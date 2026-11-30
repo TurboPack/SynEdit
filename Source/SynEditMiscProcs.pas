@@ -39,9 +39,6 @@ uses
   {$IFDEF MSWINDOWS}
   Winapi.Windows,
   {$ENDIF}
-  {$IF Defined(MSWINDOWS) and not Defined(SYN_SHARED)}
-  Vcl.Graphics,
-  {$ENDIF}
   System.UITypes,
   System.Math,
   System.Classes,
@@ -132,13 +129,6 @@ function CeilOfIntDiv(Dividend, Divisor: Int32): Int32; overload;
 {$IFDEF CPU64BITS}function CeilOfIntDiv(Dividend, Divisor: Int64): UInt64; overload;{$ENDIF}
 {$IFDEF CPU64BITS}function CeilOfIntDiv(Dividend, Divisor: UInt64): UInt64; overload;{$ENDIF}
 
-{$IF Defined(MSWINDOWS) and not Defined(SYN_SHARED)}
-// In Windows Vista or later use the Consolas font
-function DefaultFontName: string;
-
-function GetCorrectFontWeight(Font: TFont): TSynNativeInt;
-{$ENDIF}
-
 // Calculates the difference between two lines
 // Returns the starting point of the difference and the lengths of the change
 procedure LineDiff(const Line, OldLine: string; out StartPos, OldLen, NewLen:
@@ -176,13 +166,7 @@ implementation
 uses
   System.SysUtils,
   System.RegularExpressionsCore,
-  SynHighlighterMulti
-  {$IF Defined(MSWINDOWS) and not Defined(SYN_SHARED)}
-  ,Winapi.D2D1
-  ,Vcl.Forms
-  ,SynDWrite
-  {$ENDIF}
-  ;
+  SynHighlighterMulti;
 
 function MinMax(x, mi, ma: Integer): Integer;
 begin
@@ -822,53 +806,6 @@ begin
   Result := Res;
 end;{$ENDIF}
 
-{$IF Defined(MSWINDOWS) and not Defined(SYN_SHARED)}
-function DefaultFontName: string;
-begin
-  if CheckWin32Version(6) then
-  begin
-    Result := 'Consolas';
-    if Screen.Fonts.IndexOf(Result) >= 0 then
-      Exit;
-  end;
-
-  Result := 'Lucida Console';
-  if Screen.Fonts.IndexOf(Result) >= 0 then
-    Exit;
-
-  Result := 'Courier New';
-  if Screen.Fonts.IndexOf(Result) < 0 then
-    Result := 'Courier';
-end;
-
-function WeightEnumFontsProc(EnumLogFontExDV: PEnumLogFontExDV;
-  EnumTextMetric: PEnumTextMetric;
-  FontType: DWORD; LParam: LPARAM): Integer; stdcall;
-begin;
-  PInteger(LPARAM)^ :=  EnumLogFontExDV.elfEnumLogfontEx.elfLogFont.lfWeight;
-  Result := 0;
-end;
-
-function GetCorrectFontWeight(Font: TFont): TSynNativeInt;
-var
-  DC: HDC;
-  LogFont: TLogFont;
-begin
-  if TFontStyle.fsBold in Font.Style then
-    Result := FW_BOLD
-  else
-  begin
-    Result := FW_NORMAL;
-    DC := GetDC(0);
-    FillChar(LogFont, SizeOf(LogFont), 0);
-    LogFont.lfCharSet := DEFAULT_CHARSET;
-    StrPLCopy(LogFont.lfFaceName, Font.Name, Length(LogFont.lfFaceName) - 1);
-    EnumFontFamiliesEx(DC, LogFont, @WeightEnumFontsProc, LPARAM(@Result), 0);
-    ReleaseDC(0, DC);
-  end;
-end;
-{$ENDIF}
-
 {$IF CompilerVersion <= 32}
 function GrowCollection(OldCapacity, NewCount: TSynNativeInt): TSynNativeInt;
 begin
@@ -909,6 +846,14 @@ begin
 end;
 
 {$IF Defined(MSWINDOWS) and not Defined(SYN_SHARED)}
+function ColorToRGB(AColor: TColor): UInt32;
+begin
+  if AColor < 0 then
+    Result := GetSysColor(AColor and $000000FF)
+  else
+    Result := ToUInt32(AColor);
+end;
+
 function IsColorDark(AColor: TColor): Boolean;
 var
   ACol: DWORD;
