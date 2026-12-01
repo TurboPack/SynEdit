@@ -38,10 +38,6 @@ requires
   SynEditSharedDR;
 
 contains
-  SynSpellCheckHunspellProvider in '..\..\..\Source\SynSpellCheckHunspellProvider.pas',
-  SynSpellCheckTypes in '..\..\..\Source\SynSpellCheckTypes.pas',
-  SynSpellCheckWinAPI in '..\..\..\Source\SynSpellCheckWinAPI.pas',
-  SynSpellCheckWindowsProvider in '..\..\..\Source\SynSpellCheckWindowsProvider.pas',
   Vcl.SynAccessibility in '..\..\..\Source\VCL\Vcl.SynAccessibility.pas',
   Vcl.SynAutoCorrect in '..\..\..\Source\VCL\Vcl.SynAutoCorrect.pas',
   Vcl.SynAutoCorrectEditor in '..\..\..\Source\VCL\Vcl.SynAutoCorrectEditor.pas' {frmAutoCorrectEditor},

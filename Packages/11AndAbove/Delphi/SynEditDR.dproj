@@ -148,10 +148,6 @@
         <DCCReference Include="vclx.dcp"/>
         <DCCReference Include="rtl.dcp"/>
         <DCCReference Include="SynEditSharedDR.dcp"/>
-        <DCCReference Include="..\..\..\Source\SynSpellCheckHunspellProvider.pas"/>
-        <DCCReference Include="..\..\..\Source\SynSpellCheckTypes.pas"/>
-        <DCCReference Include="..\..\..\Source\SynSpellCheckWinAPI.pas"/>
-        <DCCReference Include="..\..\..\Source\SynSpellCheckWindowsProvider.pas"/>
         <DCCReference Include="..\..\..\Source\VCL\Vcl.SynAccessibility.pas"/>
         <DCCReference Include="..\..\..\Source\VCL\Vcl.SynAutoCorrect.pas"/>
         <DCCReference Include="..\..\..\Source\VCL\Vcl.SynAutoCorrectEditor.pas">

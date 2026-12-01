@@ -136,6 +136,10 @@ contains
   SynHighlighterXML in '..\..\..\Source\Highlighters\SynHighlighterXML.pas',
   SynHighlighterYAML in '..\..\..\Source\Highlighters\SynHighlighterYAML.pas',
   SynMacroRecorderShared in '..\..\..\Source\SynMacroRecorderShared.pas',
+  SynSpellCheckHunspellProvider in '..\..\..\Source\SynSpellCheckHunspellProvider.pas',
+  SynSpellCheckTypes in '..\..\..\Source\SynSpellCheckTypes.pas',
+  SynSpellCheckWinAPI in '..\..\..\Source\SynSpellCheckWinAPI.pas',
+  SynSpellCheckWindowsProvider in '..\..\..\Source\SynSpellCheckWindowsProvider.pas',
   SynUnicodeShared in '..\..\..\Source\SynUnicodeShared.pas';
 
 end.

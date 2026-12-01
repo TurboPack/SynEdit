@@ -274,10 +274,6 @@
         <DCCReference Include="..\..\..\Source\FMX\FMX.SynMacroRecorder.pas"/>
         <DCCReference Include="..\..\..\Source\FMX\FMX.SynSpellCheck.pas"/>
         <DCCReference Include="..\..\..\Source\FMX\FMX.SynUnicode.pas"/>
-        <DCCReference Include="..\..\..\Source\SynSpellCheckHunspellProvider.pas"/>
-        <DCCReference Include="..\..\..\Source\SynSpellCheckTypes.pas"/>
-        <DCCReference Include="..\..\..\Source\SynSpellCheckWinAPI.pas"/>
-        <DCCReference Include="..\..\..\Source\SynSpellCheckWindowsProvider.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

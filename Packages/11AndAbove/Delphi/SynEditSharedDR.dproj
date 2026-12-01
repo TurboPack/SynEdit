@@ -359,6 +359,10 @@
         <DCCReference Include="..\..\..\Source\Highlighters\SynHighlighterXML.pas"/>
         <DCCReference Include="..\..\..\Source\Highlighters\SynHighlighterYAML.pas"/>
         <DCCReference Include="..\..\..\Source\SynMacroRecorderShared.pas"/>
+        <DCCReference Include="..\..\..\Source\SynSpellCheckHunspellProvider.pas"/>
+        <DCCReference Include="..\..\..\Source\SynSpellCheckTypes.pas"/>
+        <DCCReference Include="..\..\..\Source\SynSpellCheckWinAPI.pas"/>
+        <DCCReference Include="..\..\..\Source\SynSpellCheckWindowsProvider.pas"/>
         <DCCReference Include="..\..\..\Source\SynUnicodeShared.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>

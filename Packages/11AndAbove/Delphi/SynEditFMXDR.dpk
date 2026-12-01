@@ -55,10 +55,6 @@ contains
   FMX.SynEditWordWrap in '..\..\..\Source\FMX\FMX.SynEditWordWrap.pas',
   FMX.SynMacroRecorder in '..\..\..\Source\FMX\FMX.SynMacroRecorder.pas',
   FMX.SynSpellCheck in '..\..\..\Source\FMX\FMX.SynSpellCheck.pas',
-  FMX.SynUnicode in '..\..\..\Source\FMX\FMX.SynUnicode.pas',
-  SynSpellCheckHunspellProvider in '..\..\..\Source\SynSpellCheckHunspellProvider.pas',
-  SynSpellCheckTypes in '..\..\..\Source\SynSpellCheckTypes.pas',
-  SynSpellCheckWinAPI in '..\..\..\Source\SynSpellCheckWinAPI.pas',
-  SynSpellCheckWindowsProvider in '..\..\..\Source\SynSpellCheckWindowsProvider.pas';
+  FMX.SynUnicode in '..\..\..\Source\FMX\FMX.SynUnicode.pas';
 
 end.
