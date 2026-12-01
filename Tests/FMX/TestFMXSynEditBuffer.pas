@@ -55,13 +55,13 @@ end;
 
 procedure TTestFMXSynEditBuffer.TestLinesInitiallyEmpty;
 begin
-  Assert.AreEqual(0, FEditor.Lines.Count);
+  Assert.AreEqual(0, FEditor.Lines.CountNative);
 end;
 
 procedure TTestFMXSynEditBuffer.TestAddSingle;
 begin
   FEditor.Lines.Add('Hello');
-  Assert.AreEqual(1, FEditor.Lines.Count);
+  Assert.AreEqual(1, FEditor.Lines.CountNative);
   Assert.AreEqual('Hello', FEditor.Lines[0]);
 end;
 
@@ -70,7 +70,7 @@ begin
   FEditor.Lines.Add('Line1');
   FEditor.Lines.Add('Line2');
   FEditor.Lines.Add('Line3');
-  Assert.AreEqual(3, FEditor.Lines.Count);
+  Assert.AreEqual(3, FEditor.Lines.CountNative);
 end;
 
 procedure TTestFMXSynEditBuffer.TestInsert;
@@ -78,7 +78,7 @@ begin
   FEditor.Lines.Add('First');
   FEditor.Lines.Add('Third');
   FEditor.Lines.Insert(1, 'Second');
-  Assert.AreEqual(3, FEditor.Lines.Count);
+  Assert.AreEqual(3, FEditor.Lines.CountNative);
   Assert.AreEqual('Second', FEditor.Lines[1]);
 end;
 
@@ -87,17 +87,17 @@ begin
   FEditor.Lines.Add('Keep');
   FEditor.Lines.Add('Remove');
   FEditor.Lines.Delete(1);
-  Assert.AreEqual(1, FEditor.Lines.Count);
+  Assert.AreEqual(1, FEditor.Lines.CountNative);
   Assert.AreEqual('Keep', FEditor.Lines[0]);
 end;
 
 procedure TTestFMXSynEditBuffer.TestCount;
 begin
-  Assert.AreEqual(0, FEditor.Lines.Count);
+  Assert.AreEqual(0, FEditor.Lines.CountNative);
   FEditor.Lines.Add('A');
-  Assert.AreEqual(1, FEditor.Lines.Count);
+  Assert.AreEqual(1, FEditor.Lines.CountNative);
   FEditor.Lines.Add('B');
-  Assert.AreEqual(2, FEditor.Lines.Count);
+  Assert.AreEqual(2, FEditor.Lines.CountNative);
 end;
 
 procedure TTestFMXSynEditBuffer.TestClear;
@@ -105,13 +105,13 @@ begin
   FEditor.Lines.Add('Something');
   FEditor.Lines.Add('Else');
   FEditor.Lines.Clear;
-  Assert.AreEqual(0, FEditor.Lines.Count);
+  Assert.AreEqual(0, FEditor.Lines.CountNative);
 end;
 
 procedure TTestFMXSynEditBuffer.TestTextProperty;
 begin
   FEditor.Lines.Text := 'Line1' + sLineBreak + 'Line2';
-  Assert.AreEqual(2, FEditor.Lines.Count);
+  Assert.AreEqual(2, FEditor.Lines.CountNative);
   Assert.AreEqual('Line1', FEditor.Lines[0]);
   Assert.AreEqual('Line2', FEditor.Lines[1]);
 end;
@@ -129,7 +129,7 @@ end;
 procedure TTestFMXSynEditBuffer.TestLineCountMatchesLines;
 begin
   FEditor.Text := 'A' + sLineBreak + 'B' + sLineBreak + 'C';
-  Assert.AreEqual(FEditor.Lines.Count, FEditor.LineCount);
+  Assert.AreEqual(FEditor.Lines.CountNative, FEditor.LineCount);
 end;
 
 initialization

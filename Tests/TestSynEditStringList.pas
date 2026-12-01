@@ -33,7 +33,9 @@ var
   lSource: TSynEditStringList;
 begin
   lSaved := nil;
+{$WARN SYMBOL_DEPRECATED OFF}
   lSource := TSynEditStringList.Create(nil);
+{$WARN SYMBOL_DEPRECATED DEFAULT}
   try
     lSaved := TStringList.Create;
     lLast := 'dynamic final row ' + AMode.ToString;

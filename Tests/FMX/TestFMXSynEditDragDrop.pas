@@ -1,4 +1,4 @@
-unit TestFMXSynEditDragDrop;
+﻿unit TestFMXSynEditDragDrop;
 
 interface
 
@@ -276,7 +276,7 @@ begin
   // Drop multi-line text at position 6
   FEditor.TestDropTextAtPos('AAA' + sLineBreak + 'BBB',
     BufferCoord(6, 1), False, True);
-  Assert.AreEqual(2, FEditor.Lines.Count, 'Line count should increase');
+  Assert.AreEqual(2, FEditor.Lines.CountNative, 'Line count should increase');
   Assert.AreEqual('HelloAAA', FEditor.Lines[0]);
   Assert.AreEqual('BBB World', FEditor.Lines[1]);
 end;
@@ -296,7 +296,7 @@ begin
   // Drop multi-line text at end of last line
   FEditor.TestDropTextAtPos('AAA' + sLineBreak + 'BBB' + sLineBreak + 'CCC',
     BufferCoord(6, 2), False, True);
-  Assert.AreEqual(4, FEditor.Lines.Count, 'Should expand buffer for multi-line drop');
+  Assert.AreEqual(4, FEditor.Lines.CountNative, 'Should expand buffer for multi-line drop');
   Assert.AreEqual('Line1', FEditor.Lines[0]);
   Assert.AreEqual('Line2AAA', FEditor.Lines[1]);
   Assert.AreEqual('BBB', FEditor.Lines[2]);
@@ -391,7 +391,7 @@ begin
   // AdjustDropPos: drop was line 3, after sel end line 2. Dec(Line, 2-1=1) -> line 2
   // Insert "BBB\r\nCCC" at (1, 2) of "EEEFFF"
   // Line 2 becomes "BBB", new line 3 = "CCCEEEFFF"
-  Assert.AreEqual(3, FEditor.Lines.Count);
+  Assert.AreEqual(3, FEditor.Lines.CountNative);
   Assert.AreEqual('AAADDD', FEditor.Lines[0]);
   Assert.AreEqual('BBB', FEditor.Lines[1]);
   Assert.AreEqual('CCCEEEFFF', FEditor.Lines[2]);
@@ -467,10 +467,10 @@ end;
 procedure TTestFMXDragDropIntegration.TestDrop_LineCountIncreasesForMultiLine;
 begin
   FEditor.Text := 'OneLine';
-  Assert.AreEqual(1, FEditor.Lines.Count);
+  Assert.AreEqual(1, FEditor.Lines.CountNative);
   FEditor.TestDropTextAtPos('A' + sLineBreak + 'B' + sLineBreak + 'C',
     BufferCoord(8, 1), False, True);
-  Assert.AreEqual(3, FEditor.Lines.Count,
+  Assert.AreEqual(3, FEditor.Lines.CountNative,
     'Multi-line drop should increase line count');
 end;
 

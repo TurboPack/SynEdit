@@ -1,4 +1,4 @@
-unit TestFMXSynEditBugFixes;
+﻿unit TestFMXSynEditBugFixes;
 
 interface
 
@@ -411,7 +411,9 @@ procedure TTestTextBufferNilWidthFunc.TestGetTextWidthWithNilFunc;
 var
   Lines: TSynEditStringList;
 begin
+{$WARN SYMBOL_DEPRECATED OFF}
   Lines := TSynEditStringList.Create(nil);
+{$WARN SYMBOL_DEPRECATED DEFAULT}
   try
     Lines.Add('Hello World');
     // GetTextWidth should not crash - should fall back to Length
@@ -426,7 +428,9 @@ procedure TTestTextBufferNilWidthFunc.TestGetMaxWidthWithNilFunc;
 var
   Lines: TSynEditStringList;
 begin
+{$WARN SYMBOL_DEPRECATED OFF}
   Lines := TSynEditStringList.Create(nil);
+{$WARN SYMBOL_DEPRECATED DEFAULT}
   try
     Lines.Add('Short');
     Lines.Add('A longer line');
@@ -442,7 +446,9 @@ procedure TTestTextBufferNilWidthFunc.TestPutWithNilFunc;
 var
   Lines: TSynEditStringList;
 begin
+{$WARN SYMBOL_DEPRECATED OFF}
   Lines := TSynEditStringList.Create(nil);
+{$WARN SYMBOL_DEPRECATED DEFAULT}
   try
     Lines.Add('Original');
     // Force a width calculation to initialize MaxWidth

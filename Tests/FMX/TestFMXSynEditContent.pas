@@ -59,14 +59,14 @@ end;
 procedure TTestFMXSynEditContent.TestSetTextSingleLine;
 begin
   FEditor.Text := 'Hello';
-  Assert.AreEqual(1, FEditor.Lines.Count);
+  Assert.AreEqual(1, FEditor.Lines.CountNative);
   Assert.AreEqual('Hello', FEditor.Lines[0]);
 end;
 
 procedure TTestFMXSynEditContent.TestSetTextMultiLine;
 begin
   FEditor.Text := 'Line1' + sLineBreak + 'Line2' + sLineBreak + 'Line3';
-  Assert.AreEqual(3, FEditor.Lines.Count);
+  Assert.AreEqual(3, FEditor.Lines.CountNative);
   Assert.AreEqual('Line1', FEditor.Lines[0]);
   Assert.AreEqual('Line2', FEditor.Lines[1]);
   Assert.AreEqual('Line3', FEditor.Lines[2]);
@@ -76,7 +76,7 @@ procedure TTestFMXSynEditContent.TestSetTextClearsPrevious;
 begin
   FEditor.Text := 'Old content';
   FEditor.Text := 'New content';
-  Assert.AreEqual(1, FEditor.Lines.Count);
+  Assert.AreEqual(1, FEditor.Lines.CountNative);
   Assert.AreEqual('New content', FEditor.Lines[0]);
 end;
 
@@ -84,7 +84,7 @@ procedure TTestFMXSynEditContent.TestClearAll;
 begin
   FEditor.Text := 'Something' + sLineBreak + 'Here';
   FEditor.ClearAll;
-  Assert.AreEqual(0, FEditor.Lines.Count);
+  Assert.AreEqual(0, FEditor.Lines.CountNative);
 end;
 
 procedure TTestFMXSynEditContent.TestClearAllResetsCaret;
@@ -108,11 +108,11 @@ begin
   try
     FEditor.SaveToStream(Stream);
     FEditor.ClearAll;
-    Assert.AreEqual(0, FEditor.Lines.Count);
+    Assert.AreEqual(0, FEditor.Lines.CountNative);
 
     Stream.Position := 0;
     FEditor.LoadFromStream(Stream);
-    Assert.AreEqual(3, FEditor.Lines.Count);
+    Assert.AreEqual(3, FEditor.Lines.CountNative);
     Assert.AreEqual('Alpha', FEditor.Lines[0]);
     Assert.AreEqual('Beta', FEditor.Lines[1]);
     Assert.AreEqual('Gamma', FEditor.Lines[2]);
