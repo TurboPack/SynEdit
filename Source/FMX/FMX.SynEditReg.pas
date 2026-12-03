@@ -14,19 +14,23 @@ implementation
 
 uses
   System.Classes,
+  SynEditHighlighter,
+  SynEditStrConst,
   FMX.SynEdit,
   FMX.SynCompletionProposal,
-  FMX.SynSpellCheck,
+  FMX.SynEditMiscClasses,
   FMX.SynEditPrint,
   FMX.SynMacroRecorder,
-  SynEditHighlighter,
-  SynEditStrConst;
+  FMX.SynPopupMenu,
+  FMX.SynSpellCheck;
 
 procedure Register;
+const
+  cPage = 'SynEdit FMX';
 begin
-  RegisterComponents('SynEdit FMX', [TFMXSynEdit,
+  RegisterComponents(cPage, [TFMXSynEdit,
     TSynFMXCompletionProposal, TSynFMXSpellCheck, TSynFMXEditPrint,
-    TFMXSynMacroRecorder]);
+    TFMXSynMacroRecorder, TSynFMXPopupMenu]);
 end;
 
 end.

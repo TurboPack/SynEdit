@@ -272,6 +272,7 @@
         <DCCReference Include="..\..\..\Source\FMX\FMX.SynEditUndo.pas"/>
         <DCCReference Include="..\..\..\Source\FMX\FMX.SynEditWordWrap.pas"/>
         <DCCReference Include="..\..\..\Source\FMX\FMX.SynMacroRecorder.pas"/>
+        <DCCReference Include="..\..\..\Source\FMX\FMX.SynPopupMenu.pas"/>
         <DCCReference Include="..\..\..\Source\FMX\FMX.SynSpellCheck.pas"/>
         <DCCReference Include="..\..\..\Source\FMX\FMX.SynUnicode.pas"/>
         <BuildConfiguration Include="Base">

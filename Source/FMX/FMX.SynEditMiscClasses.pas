@@ -14,19 +14,22 @@ unit FMX.SynEditMiscClasses;
 interface
 
 uses
+  System.Classes,
+  System.Generics.Collections,
+  System.Math,
+  System.SysUtils,
   System.Types,
   System.UITypes,
-  System.SysUtils,
-  System.Classes,
-  System.Math,
-  System.Generics.Collections,
-  FMX.Types,
-  FMX.Graphics,
+  FMX.ActnList,
   FMX.Controls,
-  SynEditTypes,
-  SynEditSelections,
+  FMX.Edit,
+  FMX.Graphics,
+  FMX.StdActns,
+  FMX.Types,
   SynEditKeyCmds,
-  SynEditKeyConstShared;
+  SynEditKeyConstShared,
+  SynEditSelections,
+  SynEditTypes;
 
 const
   { Cross-platform selection color defaults.
@@ -177,14 +180,90 @@ type
     constructor Create(Owner: TObject);
   end;
 
+  TSynFMXEditAction = class(TAction)
+  strict private
+    FControl: TCustomEdit;
+    procedure SetControl(AValue: TCustomEdit);
+  strict protected
+    function GetControl(ATarget: TObject): TCustomEdit; virtual;
+    procedure Notification(AComponent: TComponent; AOperation: TOperation); override;
+  public
+    destructor Destroy; override;
+    function HandlesTarget(ATarget: TObject): Boolean; override;
+    procedure UpdateTarget(ATarget: TObject); override;
+    property Control: TCustomEdit read FControl write SetControl;
+  end;
+
+  TSynFMXEditUndo = class(TSynFMXEditAction)
+  public
+    procedure ExecuteTarget(ATarget: TObject); override;
+    procedure UpdateTarget(ATarget: TObject); override;
+  end;
+
+  TSynFMXEditCut = class(TSynFMXEditAction)
+  public
+    procedure ExecuteTarget(ATarget: TObject); override;
+  end;
+
+  TSynFMXEditCopy = class(TSynFMXEditAction)
+  public
+    procedure ExecuteTarget(ATarget: TObject); override;
+  end;
+
+  TSynFMXEditPaste = class(TSynFMXEditAction)
+  strict private
+    function ClipboardHasText: Boolean;
+  public
+    procedure UpdateTarget(ATarget: TObject); override;
+    procedure ExecuteTarget(ATarget: TObject); override;
+  end;
+
+  TSynFMXEditDelete = class(TSynFMXEditAction)
+  public
+    procedure ExecuteTarget(ATarget: TObject); override;
+    procedure UpdateTarget(ATarget: TObject); override;
+  end;
+
+  TSynFMXEditRedo = class(TSynFMXEditAction)
+  end;
+
+  TSynFMXEditSelectAll = class(TSynFMXEditAction)
+  public
+    procedure ExecuteTarget(ATarget: TObject); override;
+    procedure UpdateTarget(ATarget: TObject); override;
+  end;
+
+function ShortCut(AKey: Word; AShift: TShiftState): TShortCut;
+
 implementation
 
 uses
+  System.Rtti,
   System.UIConsts,
+  FMX.Platform,
   FMX.SynEdit,
   FMX.SynEditRenderer,
   SynEditCodeFolding,
   SynFunc;
+
+function HiByte(AValue: Word): Byte;
+begin
+  Result := ToUInt8(AValue shr 8);
+end;
+
+function ShortCut(AKey: Word; AShift: TShiftState): TShortCut;
+begin
+  Result := 0;
+  if HiByte(AKey) <> 0 then
+    Exit;
+  Result := AKey;
+  if ssShift in AShift then
+    Inc(Result, scShift);
+  if ssCtrl in AShift then
+    Inc(Result, scCtrl);
+  if ssAlt in AShift then
+    Inc(Result, scAlt);
+end;
 
 { TSynFMXEditMark }
 
@@ -692,6 +771,129 @@ end;
 function TSynFMXSelections.SelectionToDisplayRow(var Sel: TSynSelection): NativeInt;
 begin
   Result := BufferToDisplayPos(Sel.Caret).Row;
+end;
+
+{ TSynFMXEditAction }
+
+destructor TSynFMXEditAction.Destroy;
+begin
+  if Assigned(FControl) then
+    FControl.RemoveFreeNotification(Self);
+  inherited Destroy;
+end;
+
+function TSynFMXEditAction.GetControl(ATarget: TObject): TCustomEdit;
+begin
+  Result := Target as TCustomEdit;
+end;
+
+function TSynFMXEditAction.HandlesTarget(ATarget: TObject): Boolean;
+begin
+  Result := (Assigned(Control) and (Target = Control) or
+    (Control = nil) and (Target is TCustomEdit)) and TCustomEdit(Target).IsFocused;
+end;
+
+procedure TSynFMXEditAction.Notification(AComponent: TComponent; AOperation: TOperation);
+begin
+  inherited Notification(AComponent, AOperation);
+  if (AOperation = opRemove) and (AComponent = Control) then
+    Control := nil;
+end;
+
+procedure TSynFMXEditAction.SetControl(AValue: TCustomEdit);
+begin
+  if AValue <> FControl then
+  begin
+    FControl := AValue;
+    if Assigned(AValue) then
+      AValue.FreeNotification(Self);
+  end;
+end;
+
+procedure TSynFMXEditAction.UpdateTarget(ATarget: TObject);
+begin
+  if Self is TSynFMXEditCut then
+    Enabled := (GetControl(ATarget).SelLength > 0) and not GetControl(ATarget).ReadOnly
+  else if (Self is TSynFMXEditCopy) then
+    Enabled := (GetControl(ATarget).SelLength > 0);
+end;
+
+{ TSynFMXEditUndo }
+
+procedure TSynFMXEditUndo.ExecuteTarget(ATarget: TObject);
+begin
+  GetControl(Target).Undo;
+end;
+
+procedure TSynFMXEditUndo.UpdateTarget(ATarget: TObject);
+begin
+  Enabled := not GetControl(ATarget).ReadOnly;
+end;
+
+{ TSynFMXEditCut }
+
+procedure TSynFMXEditCut.ExecuteTarget(ATarget: TObject);
+begin
+  GetControl(ATarget).CutToClipboard;
+end;
+
+{ TSynFMXEditCopy }
+
+procedure TSynFMXEditCopy.ExecuteTarget(ATarget: TObject);
+begin
+  GetControl(ATarget).CopyToClipboard;
+end;
+
+{ TSynFMXEditPaste }
+
+function TSynFMXEditPaste.ClipboardHasText: Boolean;
+var
+  lClipboardService: IFMXClipboardService;
+  lText: string;
+  lValue: TValue;
+begin
+  Result := False;
+
+  if TPlatformServices.Current.SupportsPlatformService(
+       IFMXClipboardService, lClipboardService) then
+  begin
+    lValue := lClipboardService.GetClipboard;
+    Result := lValue.TryAsType(lText);
+  end;
+end;
+
+procedure TSynFMXEditPaste.ExecuteTarget(ATarget: TObject);
+begin
+  GetControl(ATarget).PasteFromClipboard;
+end;
+
+procedure TSynFMXEditPaste.UpdateTarget(ATarget: TObject);
+begin
+  Enabled := ClipboardHasText and not GetControl(ATarget).ReadOnly;
+end;
+
+{ TSynFMXEditDelete }
+
+procedure TSynFMXEditDelete.ExecuteTarget(ATarget: TObject);
+begin
+  GetControl(Target).SelText := string.Empty;
+end;
+
+procedure TSynFMXEditDelete.UpdateTarget(ATarget: TObject);
+begin
+  Enabled := (GetControl(Target).SelLength > 0) and not GetControl(Target).ReadOnly;
+end;
+
+{ TSynFMXEditSelectAll }
+
+procedure TSynFMXEditSelectAll.ExecuteTarget(ATarget: TObject);
+begin
+  GetControl(ATarget).SelectAll;
+end;
+
+procedure TSynFMXEditSelectAll.UpdateTarget(ATarget: TObject);
+begin
+  Enabled := not GetControl(ATarget).Text.IsEmpty;
 end;
 
 end.
