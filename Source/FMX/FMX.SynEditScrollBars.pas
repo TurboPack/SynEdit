@@ -35,7 +35,7 @@ uses
 type
   TSynFMXScrollBars = class(TInterfacedObject, ISynEditScrollBars)
   private
-    FEditor: TCustomFMXSynEdit;
+    FEditor: TCustomSynFMXEdit;
     FVScrollBar: TScrollBar;
     FHScrollBar: TScrollBar;
     FIsScrolling: Boolean;
@@ -62,7 +62,7 @@ end;
 constructor TSynFMXScrollBars.Create(AEditor: TControl);
 begin
   inherited Create;
-  FEditor := AEditor as TCustomFMXSynEdit;
+  FEditor := AEditor as TCustomSynFMXEdit;
 
   FVScrollBar := TScrollBar.Create(FEditor);
   FVScrollBar.Parent := FEditor;

@@ -551,7 +551,7 @@ end;
 
 procedure TSynFMXCompletionProposal.SetEditor(Value: TComponent);
 var
-  Ed: TCustomFMXSynEdit;
+  Ed: TCustomSynFMXEdit;
 begin
   if FEditor = Value then
     Exit;
@@ -560,8 +560,8 @@ begin
   if FEditor <> nil then
   begin
     FEditor.RemoveFreeNotification(Self);
-    if FEditor is TCustomFMXSynEdit then
-      TCustomFMXSynEdit(FEditor).RemoveKeyDownHandler(EditorKeyDown);
+    if FEditor is TCustomSynFMXEdit then
+      TCustomSynFMXEdit(FEditor).RemoveKeyDownHandler(EditorKeyDown);
   end;
 
   FEditor := Value;
@@ -570,9 +570,9 @@ begin
   if FEditor <> nil then
   begin
     FEditor.FreeNotification(Self);
-    if FEditor is TCustomFMXSynEdit then
+    if FEditor is TCustomSynFMXEdit then
     begin
-      Ed := TCustomFMXSynEdit(FEditor);
+      Ed := TCustomSynFMXEdit(FEditor);
       Ed.AddKeyDownHandler(EditorKeyDown);
       if FForm <> nil then
       begin
@@ -612,15 +612,15 @@ end;
 
 function TSynFMXCompletionProposal.GetCurrentInput: string;
 var
-  Ed: TCustomFMXSynEdit;
+  Ed: TCustomSynFMXEdit;
   Line: string;
   I: NativeInt;
 begin
   Result := '';
-  if not (FEditor is TCustomFMXSynEdit) then
+  if not (FEditor is TCustomSynFMXEdit) then
     Exit;
 
-  Ed := TCustomFMXSynEdit(FEditor);
+  Ed := TCustomSynFMXEdit(FEditor);
   if (Ed.CaretY < 1) or (Ed.CaretY > Ed.Lines.CountNative) then
     Exit;
 
@@ -640,12 +640,12 @@ procedure TSynFMXCompletionProposal.EditorKeyDown(Sender: TObject;
 var
   ShortCutKey: Word;
   ShortCutShift: TShiftState;
-  Ed: TCustomFMXSynEdit;
+  Ed: TCustomSynFMXEdit;
   C: WideChar;
 begin
-  if not (FEditor is TCustomFMXSynEdit) then
+  if not (FEditor is TCustomSynFMXEdit) then
     Exit;
-  Ed := TCustomFMXSynEdit(FEditor);
+  Ed := TCustomSynFMXEdit(FEditor);
 
   if FForm.IsOpen then
   begin
@@ -826,15 +826,15 @@ end;
 procedure TSynFMXCompletionProposal.FormValidate(Sender: TObject;
   Shift: TShiftState; EndToken: WideChar);
 var
-  Ed: TCustomFMXSynEdit;
+  Ed: TCustomSynFMXEdit;
   Value: string;
   Index: Integer;
   Line: string;
   LineIdx: NativeInt;
 begin
-  if not (FEditor is TCustomFMXSynEdit) then
+  if not (FEditor is TCustomSynFMXEdit) then
     Exit;
-  Ed := TCustomFMXSynEdit(FEditor);
+  Ed := TCustomSynFMXEdit(FEditor);
 
   Ed.BeginUpdate;
   try
@@ -952,15 +952,15 @@ end;
 
 procedure TSynFMXCompletionProposal.Activate;
 var
-  Ed: TCustomFMXSynEdit;
+  Ed: TCustomSynFMXEdit;
   Pt: TPointF;
   CurrentInput: string;
   X, Y: Integer;
 begin
-  if not (FEditor is TCustomFMXSynEdit) then
+  if not (FEditor is TCustomSynFMXEdit) then
     Exit;
 
-  Ed := TCustomFMXSynEdit(FEditor);
+  Ed := TCustomSynFMXEdit(FEditor);
   if Ed.ReadOnly then
     Exit;
 

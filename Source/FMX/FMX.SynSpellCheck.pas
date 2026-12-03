@@ -35,7 +35,7 @@ type
   private
     FSpellCheck: TSynFMXSpellCheck;
   public
-    constructor Create(AOwner: TCustomFMXSynEdit;
+    constructor Create(AOwner: TCustomSynFMXEdit;
       ASpellCheck: TSynFMXSpellCheck); reintroduce;
     destructor Destroy; override;
     procedure AfterPaint(Canvas: TCanvas; const AClip: TRectF;
@@ -107,7 +107,7 @@ type
 { TSynFMXSpellPaintPlugin                                                      }
 { ============================================================================ }
 
-constructor TSynFMXSpellPaintPlugin.Create(AOwner: TCustomFMXSynEdit;
+constructor TSynFMXSpellPaintPlugin.Create(AOwner: TCustomSynFMXEdit;
   ASpellCheck: TSynFMXSpellCheck);
 begin
   inherited Create(AOwner, [phAfterPaint]);
@@ -208,9 +208,9 @@ begin
     if Assigned(FEditor) then
     begin
       FEditor.FreeNotification(Self);
-      if FEditor is TCustomFMXSynEdit then
+      if FEditor is TCustomSynFMXEdit then
         FPaintPlugin := TSynFMXSpellPaintPlugin.Create(
-          TCustomFMXSynEdit(FEditor), Self);
+          TCustomSynFMXEdit(FEditor), Self);
     end;
     ClearErrors;
   end;
@@ -241,24 +241,24 @@ end;
 
 function TSynFMXSpellCheck.GetEditorLines: TStrings;
 begin
-  if FEditor is TCustomFMXSynEdit then
-    Result := TCustomFMXSynEdit(FEditor).Lines
+  if FEditor is TCustomSynFMXEdit then
+    Result := TCustomSynFMXEdit(FEditor).Lines
   else
     Result := nil;
 end;
 
 function TSynFMXSpellCheck.GetEditorBlockBegin: TBufferCoord;
 begin
-  if FEditor is TCustomFMXSynEdit then
-    Result := TCustomFMXSynEdit(FEditor).BlockBegin
+  if FEditor is TCustomSynFMXEdit then
+    Result := TCustomSynFMXEdit(FEditor).BlockBegin
   else
     Result := BufferCoord(0, 0);
 end;
 
 function TSynFMXSpellCheck.GetEditorBlockEnd: TBufferCoord;
 begin
-  if FEditor is TCustomFMXSynEdit then
-    Result := TCustomFMXSynEdit(FEditor).BlockEnd
+  if FEditor is TCustomSynFMXEdit then
+    Result := TCustomSynFMXEdit(FEditor).BlockEnd
   else
     Result := BufferCoord(0, 0);
 end;
@@ -315,7 +315,7 @@ end;
 
 procedure TSynFMXSpellCheck.DoCheckLine(ALine: NativeInt);
 var
-  Ed: TCustomFMXSynEdit;
+  Ed: TCustomSynFMXEdit;
   HL: TSynCustomHighlighter;
   Attr, DefComment, DefString, DefIdent: TSynHighlighterAttributes;
   LineText, Token: string;
@@ -327,9 +327,9 @@ begin
     Exit;
 
   // If the editor has a highlighter and we have token filters, use them
-  if (FEditor is TCustomFMXSynEdit) then
+  if (FEditor is TCustomSynFMXEdit) then
   begin
-    Ed := TCustomFMXSynEdit(FEditor);
+    Ed := TCustomSynFMXEdit(FEditor);
     HL := Ed.Highlighter;
     if Assigned(HL) and (FCheckTokens <> []) then
     begin
@@ -380,8 +380,8 @@ end;
 
 procedure TSynFMXSpellCheck.InvalidateEditor;
 begin
-  if FEditor is TCustomFMXSynEdit then
-    TCustomFMXSynEdit(FEditor).Repaint;
+  if FEditor is TCustomSynFMXEdit then
+    TCustomSynFMXEdit(FEditor).Repaint;
 end;
 
 procedure TSynFMXSpellCheck.CheckLine(ALine: Integer);

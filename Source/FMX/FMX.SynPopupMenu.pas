@@ -126,7 +126,7 @@ end;
 
 procedure TSynFMXPopupMenu.Popup(X, Y: Single);
 begin
-  if PopupComponent is TCustomFMXSynEdit then
+  if PopupComponent is TCustomSynFMXEdit then
     FillDefaultMenu;
   inherited;
 end;

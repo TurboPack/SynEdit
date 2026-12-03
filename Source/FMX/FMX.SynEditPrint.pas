@@ -901,13 +901,13 @@ end;
 
 procedure TSynFMXEditPrint.SetSynEdit(AEditor: TComponent);
 var
-  Ed: TCustomFMXSynEdit;
+  Ed: TCustomSynFMXEdit;
 begin
   FPagesCounted := False;
   FRangesOK := False;
-  if AEditor is TCustomFMXSynEdit then
+  if AEditor is TCustomSynFMXEdit then
   begin
-    Ed := TCustomFMXSynEdit(AEditor);
+    Ed := TCustomSynFMXEdit(AEditor);
     FHighlighter := Ed.Highlighter;
     FTabWidth := Ed.TabWidth;
     FLines.Assign(Ed.Lines);

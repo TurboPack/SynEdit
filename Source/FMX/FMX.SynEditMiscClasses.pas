@@ -338,13 +338,13 @@ end;
 
 function TSynFMXGutterBand.RealWidth: Single;
 var
-  Editor: TCustomFMXSynEdit;
+  Editor: TCustomSynFMXEdit;
   DigitCount, LC: NativeInt;
 begin
   if not FVisible then
     Exit(0);
 
-  Editor := TCustomFMXSynEdit(FGutter.Owner);
+  Editor := TCustomSynFMXEdit(FGutter.Owner);
 
   case FKind of
     gbkLineNumbers:
@@ -402,14 +402,14 @@ end;
 
 procedure TSynFMXGutterBand.DoClick(Button: TMouseButton; X, Y: Single; Row, Line: NativeInt);
 var
-  Editor: TCustomFMXSynEdit;
+  Editor: TCustomSynFMXEdit;
   Index: TSynNativeInt;
   I, BmkX, BmkY: NativeInt;
 begin
   if Assigned(FOnClick) then
     FOnClick(Self, Button, X, Y, Row, Line);
 
-  Editor := TCustomFMXSynEdit(FGutter.Owner);
+  Editor := TCustomSynFMXEdit(FGutter.Owner);
 
   if FKind = gbkMarks then
   begin
@@ -441,14 +441,14 @@ end;
 procedure TSynFMXGutterBand.PaintLineNumbers(Canvas: TCanvas;
   const ClipR: TRectF; FirstRow, LastRow: NativeInt);
 var
-  Editor: TCustomFMXSynEdit;
+  Editor: TCustomSynFMXEdit;
   Renderer: TSynFMXRenderer;
   Row, Line: NativeInt;
   Y: Single;
   R: TRectF;
   NumStr: string;
 begin
-  Editor := TCustomFMXSynEdit(FGutter.Owner);
+  Editor := TCustomSynFMXEdit(FGutter.Owner);
   Renderer := TSynFMXRenderer(Editor.Renderer);
 
   for Row := FirstRow to LastRow do
@@ -471,13 +471,13 @@ end;
 procedure TSynFMXGutterBand.PaintMarks(Canvas: TCanvas;
   const ClipR: TRectF; FirstRow, LastRow: NativeInt);
 var
-  Editor: TCustomFMXSynEdit;
+  Editor: TCustomSynFMXEdit;
   Renderer: TSynFMXRenderer;
   Row, Line, I: NativeInt;
   Y, CX, CY, Radius: Single;
   Mark: TSynFMXEditMark;
 begin
-  Editor := TCustomFMXSynEdit(FGutter.Owner);
+  Editor := TCustomSynFMXEdit(FGutter.Owner);
   Renderer := TSynFMXRenderer(Editor.Renderer);
 
   if (Editor.Marks = nil) or (Editor.Marks.Count = 0) then
@@ -513,7 +513,7 @@ end;
 procedure TSynFMXGutterBand.PaintFoldShapes(Canvas: TCanvas;
   const ClipR: TRectF; FirstRow, LastRow: NativeInt);
 var
-  Editor: TCustomFMXSynEdit;
+  Editor: TCustomSynFMXEdit;
   Renderer: TSynFMXRenderer;
   Row, Line: NativeInt;
   Index: TSynNativeInt;
@@ -522,7 +522,7 @@ var
   FoldRange: TSynFoldRange;
   LinesColor: TAlphaColor;
 begin
-  Editor := TCustomFMXSynEdit(FGutter.Owner);
+  Editor := TCustomSynFMXEdit(FGutter.Owner);
   if not Editor.UseCodeFolding then Exit;
   Renderer := TSynFMXRenderer(Editor.Renderer);
   ShapeSize := Editor.CodeFolding.GutterShapeSize;
@@ -603,7 +603,7 @@ var
   Renderer: TSynFMXRenderer;
 begin
   Renderer := TSynFMXRenderer(
-    TCustomFMXSynEdit(FGutter.Owner).Renderer);
+    TCustomSynFMXEdit(FGutter.Owner).Renderer);
   Renderer.DrawLine(Canvas,
     ClipR.Right - 1, ClipR.Top,
     ClipR.Right - 1, ClipR.Bottom,
@@ -721,51 +721,51 @@ end;
 
 procedure TSynFMXSelections.CaretsChanged;
 begin
-  TCustomFMXSynEdit(FOwner).Repaint;
+  TCustomSynFMXEdit(FOwner).Repaint;
 end;
 
 procedure TSynFMXSelections.DoInvalidateSelection(const Sel: TSynSelection);
 begin
-  TCustomFMXSynEdit(FOwner).Repaint;
+  TCustomSynFMXEdit(FOwner).Repaint;
 end;
 
 procedure TSynFMXSelections.DoRestoreSelection(const Sel: TSynSelection;
   EnsureVisible: Boolean);
 begin
-  TCustomFMXSynEdit(FOwner).SetCaretAndSelection(
+  TCustomSynFMXEdit(FOwner).SetCaretAndSelection(
     Sel.Caret, Sel.Start, Sel.Stop);
 end;
 
 function TSynFMXSelections.GetLineText(ALine: NativeInt): string;
 begin
-  Result := TCustomFMXSynEdit(FOwner).Lines[ALine - 1];
+  Result := TCustomSynFMXEdit(FOwner).Lines[ALine - 1];
 end;
 
 function TSynFMXSelections.GetWordWrap: Boolean;
 begin
-  Result := TCustomFMXSynEdit(FOwner).WordWrap;
+  Result := TCustomSynFMXEdit(FOwner).WordWrap;
 end;
 
 function TSynFMXSelections.GetScrollPastEOL: Boolean;
 begin
-  Result := eoScrollPastEol in TCustomFMXSynEdit(FOwner).ScrollOptions;
+  Result := eoScrollPastEol in TCustomSynFMXEdit(FOwner).ScrollOptions;
 end;
 
 function TSynFMXSelections.GetRowLength(ARow: NativeInt): NativeInt;
 begin
-  Result := TCustomFMXSynEdit(FOwner).GetRowLength(ARow);
+  Result := TCustomSynFMXEdit(FOwner).GetRowLength(ARow);
 end;
 
 function TSynFMXSelections.BufferToDisplayPos(
   const P: TBufferCoord): TDisplayCoord;
 begin
-  Result := TCustomFMXSynEdit(FOwner).BufferToDisplayPos(P);
+  Result := TCustomSynFMXEdit(FOwner).BufferToDisplayPos(P);
 end;
 
 function TSynFMXSelections.DisplayToBufferPos(
   const P: TDisplayCoord): TBufferCoord;
 begin
-  Result := TCustomFMXSynEdit(FOwner).DisplayToBufferPos(P);
+  Result := TCustomSynFMXEdit(FOwner).DisplayToBufferPos(P);
 end;
 
 function TSynFMXSelections.SelectionToDisplayRow(var Sel: TSynSelection): NativeInt;

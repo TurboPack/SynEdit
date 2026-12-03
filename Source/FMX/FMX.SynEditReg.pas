@@ -28,9 +28,9 @@ procedure Register;
 const
   cPage = 'SynEdit FMX';
 begin
-  RegisterComponents(cPage, [TFMXSynEdit,
+  RegisterComponents(cPage, [TSynFMXEdit,
     TSynFMXCompletionProposal, TSynFMXSpellCheck, TSynFMXEditPrint,
-    TFMXSynMacroRecorder, TSynFMXPopupMenu]);
+    TSynFMXMacroRecorder, TSynFMXPopupMenu]);
 end;
 
 end.

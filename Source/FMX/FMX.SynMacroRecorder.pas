@@ -20,12 +20,12 @@ uses
   SynMacroRecorderShared;
 
 type
-  TCustomFMXSynMacroRecorder = class;
+  TCustomSynFMXMacroRecorder = class;
 
-  TSynFMXUserCommandEvent = procedure(aSender: TCustomFMXSynMacroRecorder;
+  TSynFMXUserCommandEvent = procedure(aSender: TCustomSynFMXMacroRecorder;
     aCmd: TSynEditorCommand; var aEvent: TSynMacroEvent) of object;
 
-  TCustomFMXSynMacroRecorder = class(TComponent)
+  TCustomSynFMXMacroRecorder = class(TComponent)
   private
     FEditor: TComponent;
     FState: TSynMacroState;
@@ -100,7 +100,7 @@ type
       write FOnUserCommand;
   end;
 
-  TFMXSynMacroRecorder = class(TCustomFMXSynMacroRecorder)
+  TSynFMXMacroRecorder = class(TCustomSynFMXMacroRecorder)
   published
     property Editor;
     property SaveMarkerPos;
@@ -129,9 +129,9 @@ begin
     Result := Result or scAlt;
 end;
 
-{ TCustomFMXSynMacroRecorder }
+{ TCustomSynFMXMacroRecorder }
 
-constructor TCustomFMXSynMacroRecorder.Create(AOwner: TComponent);
+constructor TCustomSynFMXMacroRecorder.Create(AOwner: TComponent);
 begin
   inherited;
   FMacroName := 'unnamed';
@@ -139,14 +139,14 @@ begin
   FShortCuts[mcPlayback] := Ord('P') or scCtrl or scShift;
 end;
 
-destructor TCustomFMXSynMacroRecorder.Destroy;
+destructor TCustomSynFMXMacroRecorder.Destroy;
 begin
   Editor := nil;
   Clear;
   inherited;
 end;
 
-procedure TCustomFMXSynMacroRecorder.SetEditor(Value: TComponent);
+procedure TCustomSynFMXMacroRecorder.SetEditor(Value: TComponent);
 begin
   if FEditor = Value then
     Exit;
@@ -155,10 +155,10 @@ begin
   if FEditor <> nil then
   begin
     FEditor.RemoveFreeNotification(Self);
-    if FEditor is TCustomFMXSynEdit then
+    if FEditor is TCustomSynFMXEdit then
     begin
-      TCustomFMXSynEdit(FEditor).RemoveKeyDownHandler(EditorKeyDown);
-      TCustomFMXSynEdit(FEditor).UnregisterCommandHandler(OnCommand);
+      TCustomSynFMXEdit(FEditor).RemoveKeyDownHandler(EditorKeyDown);
+      TCustomSynFMXEdit(FEditor).UnregisterCommandHandler(OnCommand);
     end;
   end;
 
@@ -168,15 +168,15 @@ begin
   if FEditor <> nil then
   begin
     FEditor.FreeNotification(Self);
-    if FEditor is TCustomFMXSynEdit then
+    if FEditor is TCustomSynFMXEdit then
     begin
-      TCustomFMXSynEdit(FEditor).AddKeyDownHandler(EditorKeyDown);
-      TCustomFMXSynEdit(FEditor).RegisterCommandHandler(OnCommand, nil);
+      TCustomSynFMXEdit(FEditor).AddKeyDownHandler(EditorKeyDown);
+      TCustomSynFMXEdit(FEditor).RegisterCommandHandler(OnCommand, nil);
     end;
   end;
 end;
 
-procedure TCustomFMXSynMacroRecorder.Notification(AComponent: TComponent;
+procedure TCustomSynFMXMacroRecorder.Notification(AComponent: TComponent;
   Operation: TOperation);
 begin
   inherited;
@@ -192,7 +192,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynMacroRecorder.EditorKeyDown(Sender: TObject;
+procedure TCustomSynFMXMacroRecorder.EditorKeyDown(Sender: TObject;
   var Key: Word; var KeyChar: WideChar; Shift: TShiftState);
 var
   SC: TShortCut;
@@ -219,7 +219,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynMacroRecorder.OnCommand(Sender: TObject;
+procedure TCustomSynFMXMacroRecorder.OnCommand(Sender: TObject;
   AfterProcessing: Boolean; var Handled: Boolean;
   var Command: TSynEditorCommand; var AChar: WideChar;
   Data: Pointer; HandlerData: Pointer);
@@ -238,13 +238,13 @@ begin
         (Command <= ecSetMarker9) and (Data = nil) then
       begin
         TSynPositionEvent(iEvent).Position :=
-          TCustomFMXSynEdit(FCurrentEditor).CaretXY;
+          TCustomSynFMXEdit(FCurrentEditor).CaretXY;
       end;
     end;
   end;
 end;
 
-function TCustomFMXSynMacroRecorder.CreateMacroEvent(
+function TCustomSynFMXMacroRecorder.CreateMacroEvent(
   aCmd: TSynEditorCommand): TSynMacroEvent;
 
   function WantDefaultEvent(var aEvent: TSynMacroEvent): Boolean;
@@ -277,7 +277,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynMacroRecorder.RecordMacro(aEditor: TComponent);
+procedure TCustomSynFMXMacroRecorder.RecordMacro(aEditor: TComponent);
 begin
   if FState <> msStopped then
     Error(sCannotRecord);
@@ -289,19 +289,19 @@ begin
   StateChanged;
 end;
 
-procedure TCustomFMXSynMacroRecorder.PlaybackMacro(aEditor: TComponent);
+procedure TCustomSynFMXMacroRecorder.PlaybackMacro(aEditor: TComponent);
 var
   cEvent: NativeInt;
-  Ed: TCustomFMXSynEdit;
+  Ed: TCustomSynFMXEdit;
 begin
   if FState <> msStopped then
     Error(sCannotPlay);
   FState := msPlaying;
   try
     StateChanged;
-    if aEditor is TCustomFMXSynEdit then
+    if aEditor is TCustomSynFMXEdit then
     begin
-      Ed := TCustomFMXSynEdit(aEditor);
+      Ed := TCustomSynFMXEdit(aEditor);
       for cEvent := 0 to EventCount - 1 do
       begin
         Events[cEvent].PlaybackTo(Ed.CommandProcessor);
@@ -318,7 +318,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynMacroRecorder.Stop;
+procedure TCustomSynFMXMacroRecorder.Stop;
 begin
   if FState = msStopped then
     Exit;
@@ -329,7 +329,7 @@ begin
   StateChanged;
 end;
 
-procedure TCustomFMXSynMacroRecorder.Pause;
+procedure TCustomSynFMXMacroRecorder.Pause;
 begin
   if FState <> msRecording then
     Error(sCannotPause);
@@ -337,7 +337,7 @@ begin
   StateChanged;
 end;
 
-procedure TCustomFMXSynMacroRecorder.Resume;
+procedure TCustomSynFMXMacroRecorder.Resume;
 begin
   if FState <> msPaused then
     Error(sCannotResume);
@@ -345,18 +345,18 @@ begin
   StateChanged;
 end;
 
-procedure TCustomFMXSynMacroRecorder.StateChanged;
+procedure TCustomSynFMXMacroRecorder.StateChanged;
 begin
   if Assigned(FOnStateChange) then
     FOnStateChange(Self);
 end;
 
-procedure TCustomFMXSynMacroRecorder.Error(const aMsg: string);
+procedure TCustomSynFMXMacroRecorder.Error(const aMsg: string);
 begin
   raise Exception.Create(aMsg);
 end;
 
-procedure TCustomFMXSynMacroRecorder.Clear;
+procedure TCustomSynFMXMacroRecorder.Clear;
 var
   I: NativeInt;
   Obj: TObject;
@@ -373,13 +373,13 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynMacroRecorder.AddEvent(aCmd: TSynEditorCommand;
+procedure TCustomSynFMXMacroRecorder.AddEvent(aCmd: TSynEditorCommand;
   aChar: WideChar; aData: Pointer);
 begin
   InsertEvent(EventCount, aCmd, aChar, aData);
 end;
 
-procedure TCustomFMXSynMacroRecorder.InsertEvent(aIndex: NativeInt;
+procedure TCustomSynFMXMacroRecorder.InsertEvent(aIndex: NativeInt;
   aCmd: TSynEditorCommand; aChar: WideChar; aData: Pointer);
 var
   iEvent: TSynMacroEvent;
@@ -394,12 +394,12 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynMacroRecorder.AddCustomEvent(aEvent: TSynMacroEvent);
+procedure TCustomSynFMXMacroRecorder.AddCustomEvent(aEvent: TSynMacroEvent);
 begin
   InsertCustomEvent(EventCount, aEvent);
 end;
 
-procedure TCustomFMXSynMacroRecorder.InsertCustomEvent(aIndex: NativeInt;
+procedure TCustomSynFMXMacroRecorder.InsertCustomEvent(aIndex: NativeInt;
   aEvent: TSynMacroEvent);
 begin
   if FEvents = nil then
@@ -407,7 +407,7 @@ begin
   FEvents.Insert(aIndex, aEvent);
 end;
 
-procedure TCustomFMXSynMacroRecorder.DeleteEvent(aIndex: Integer);
+procedure TCustomSynFMXMacroRecorder.DeleteEvent(aIndex: Integer);
 var
   iObj: Pointer;
 begin
@@ -416,13 +416,13 @@ begin
   TObject(iObj).Free;
 end;
 
-function TCustomFMXSynMacroRecorder.GetEvent(
+function TCustomSynFMXMacroRecorder.GetEvent(
   aIndex: NativeInt): TSynMacroEvent;
 begin
   Result := TSynMacroEvent(FEvents[aIndex]);
 end;
 
-function TCustomFMXSynMacroRecorder.GetEventCount: NativeInt;
+function TCustomSynFMXMacroRecorder.GetEventCount: NativeInt;
 begin
   if FEvents = nil then
     Result := 0
@@ -430,17 +430,17 @@ begin
     Result := FEvents.Count;
 end;
 
-function TCustomFMXSynMacroRecorder.GetIsEmpty: Boolean;
+function TCustomSynFMXMacroRecorder.GetIsEmpty: Boolean;
 begin
   Result := (FEvents = nil) or (FEvents.Count = 0);
 end;
 
-procedure TCustomFMXSynMacroRecorder.LoadFromStream(aSrc: TStream);
+procedure TCustomSynFMXMacroRecorder.LoadFromStream(aSrc: TStream);
 begin
   LoadFromStreamEx(aSrc, True);
 end;
 
-procedure TCustomFMXSynMacroRecorder.LoadFromStreamEx(aSrc: TStream;
+procedure TCustomSynFMXMacroRecorder.LoadFromStreamEx(aSrc: TStream;
   aClear: Boolean);
 var
   iCommand: TSynEditorCommand;
@@ -465,7 +465,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynMacroRecorder.SaveToStream(aDest: TStream);
+procedure TCustomSynFMXMacroRecorder.SaveToStream(aDest: TStream);
 var
   cEvent, eCnt: NativeInt;
 begin
@@ -475,7 +475,7 @@ begin
     Events[cEvent].SaveToStream(aDest);
 end;
 
-procedure TCustomFMXSynMacroRecorder.LoadFromFile(aFilename: string);
+procedure TCustomSynFMXMacroRecorder.LoadFromFile(aFilename: string);
 var
   F: TFileStream;
 begin
@@ -488,7 +488,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynMacroRecorder.SaveToFile(aFilename: string);
+procedure TCustomSynFMXMacroRecorder.SaveToFile(aFilename: string);
 var
   F: TFileStream;
 begin
@@ -500,7 +500,7 @@ begin
   end;
 end;
 
-function TCustomFMXSynMacroRecorder.GetAsString: string;
+function TCustomSynFMXMacroRecorder.GetAsString: string;
 var
   i: NativeInt;
   eStr: string;
@@ -518,7 +518,7 @@ begin
   Result := Result + 'end';
 end;
 
-procedure TCustomFMXSynMacroRecorder.SetAsString(const Value: string);
+procedure TCustomSynFMXMacroRecorder.SetAsString(const Value: string);
 var
   i, p, Cmd: Integer;
   S: TStrings;
@@ -555,23 +555,23 @@ begin
   end;
 end;
 
-function TCustomFMXSynMacroRecorder.GetRecordShortCut: TShortCut;
+function TCustomSynFMXMacroRecorder.GetRecordShortCut: TShortCut;
 begin
   Result := FShortCuts[mcRecord];
 end;
 
-function TCustomFMXSynMacroRecorder.GetPlaybackShortCut: TShortCut;
+function TCustomSynFMXMacroRecorder.GetPlaybackShortCut: TShortCut;
 begin
   Result := FShortCuts[mcPlayback];
 end;
 
-procedure TCustomFMXSynMacroRecorder.SetRecordShortCut(
+procedure TCustomSynFMXMacroRecorder.SetRecordShortCut(
   const Value: TShortCut);
 begin
   FShortCuts[mcRecord] := Value;
 end;
 
-procedure TCustomFMXSynMacroRecorder.SetPlaybackShortCut(
+procedure TCustomSynFMXMacroRecorder.SetPlaybackShortCut(
   const Value: TShortCut);
 begin
   FShortCuts[mcPlayback] := Value;

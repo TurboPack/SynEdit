@@ -23,7 +23,7 @@ uses
   SynFunc;
 
 { Factory Method }
-function CreateSynEditUndo(Editor: TCustomFMXSynEdit): ISynEditUndo;
+function CreateSynEditUndo(Editor: TCustomSynFMXEdit): ISynEditUndo;
 
 implementation
 
@@ -49,12 +49,12 @@ type
   public
     procedure Undo(Editor: TObject); override;
     procedure Redo(Editor: TObject); override;
-    constructor Create(Editor: TCustomFMXSynEdit);
+    constructor Create(Editor: TCustomSynFMXEdit);
   end;
 
   TSynEditUndo = class(TSynEditUndoBase)
   private
-    FEditor: TCustomFMXSynEdit;
+    FEditor: TCustomSynFMXEdit;
     // Event handlers for TSynEditStringList
     procedure LinePut(Sender: TObject; Index: TSynNativeInt; const OldLine: string);
     procedure LinesBeforeDeleted(Sender: TObject; Index, Count: TSynNativeInt);
@@ -65,12 +65,12 @@ type
     procedure RestoreCaretAndSelection(Editor: TObject;
       Item: TSynUndoItem); override;
   public
-    constructor Create(AEditor: TCustomFMXSynEdit);
+    constructor Create(AEditor: TCustomSynFMXEdit);
   end;
 
 { TSynEditUndo }
 
-constructor TSynEditUndo.Create(AEditor: TCustomFMXSynEdit);
+constructor TSynEditUndo.Create(AEditor: TCustomSynFMXEdit);
 begin
   inherited Create;
   FEditor := AEditor;
@@ -84,17 +84,17 @@ end;
 function TSynEditUndo.CreateCaretUndoItem(Editor: TObject): TSynUndoItem;
 begin
   Result := TSynCaretAndSelectionUndoItem.Create(
-    Editor as TCustomFMXSynEdit);
+    Editor as TCustomSynFMXEdit);
 end;
 
 procedure TSynEditUndo.RestoreCaretAndSelection(Editor: TObject;
   Item: TSynUndoItem);
 var
-  Ed: TCustomFMXSynEdit;
+  Ed: TCustomSynFMXEdit;
 begin
   if not (Item is TSynCaretAndSelectionUndoItem) then
   begin
-    Ed := Editor as TCustomFMXSynEdit;
+    Ed := Editor as TCustomSynFMXEdit;
     Ed.SetCaretAndSelection(Item.FCaret, Item.FCaret, Item.FCaret);
   end;
 end;
@@ -170,14 +170,14 @@ end;
 
 { Factory Method }
 
-function CreateSynEditUndo(Editor: TCustomFMXSynEdit): ISynEditUndo;
+function CreateSynEditUndo(Editor: TCustomSynFMXEdit): ISynEditUndo;
 begin
   Result := TSynEditUndo.Create(Editor);
 end;
 
 { TSynCaretAndSelectionUndoItem }
 
-constructor TSynCaretAndSelectionUndoItem.Create(Editor: TCustomFMXSynEdit);
+constructor TSynCaretAndSelectionUndoItem.Create(Editor: TCustomSynFMXEdit);
 begin
   inherited Create;
   FCaret := Editor.CaretXY;
@@ -190,9 +190,9 @@ end;
 
 procedure TSynCaretAndSelectionUndoItem.Undo(Editor: TObject);
 var
-  Ed: TCustomFMXSynEdit;
+  Ed: TCustomSynFMXEdit;
 begin
-  Ed := Editor as TCustomFMXSynEdit;
+  Ed := Editor as TCustomSynFMXEdit;
   if FHasMultiSel then
     Ed.Selections.Restore(FSelStorage)
   else

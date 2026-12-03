@@ -42,7 +42,7 @@ uses
   FMX.SynEditWordWrap;
 
 type
-  TCustomFMXSynEdit = class;
+  TCustomSynFMXEdit = class;
   TSynFMXEditPlugin = class;
 
   TSynReplaceAction = (raCancel, raSkip, raReplace, raReplaceAll);
@@ -54,7 +54,7 @@ type
     FoldRanges: TSynFoldRanges; LinesToScan: TStrings;
     FromLine: NativeInt; ToLine: NativeInt) of object;
 
-  TCustomFMXSynEdit = class(TControl, ISynEdit)
+  TCustomSynFMXEdit = class(TControl, ISynEdit)
   private
     FLines: TSynEditStringList;
     FHighlighter: TSynCustomHighlighter;
@@ -378,11 +378,11 @@ type
 
   TSynFMXEditPlugin = class(TObject)
   private
-    FOwner: TCustomFMXSynEdit;
+    FOwner: TCustomSynFMXEdit;
   protected
     FHandlers: TPlugInHandlers;
   public
-    constructor Create(AOwner: TCustomFMXSynEdit;
+    constructor Create(AOwner: TCustomSynFMXEdit;
       AHandlers: TPlugInHandlers = []); virtual;
     destructor Destroy; override;
     procedure AfterPaint(Canvas: TCanvas; const AClip: TRectF;
@@ -390,11 +390,11 @@ type
     procedure LinesInserted(FirstLine, Count: Integer); virtual;
     procedure LinesDeleted(FirstLine, Count: Integer); virtual;
     procedure LinePut(aIndex: Integer; const OldLine: string); virtual;
-    property Owner: TCustomFMXSynEdit read FOwner;
+    property Owner: TCustomSynFMXEdit read FOwner;
     property Handlers: TPlugInHandlers read FHandlers;
   end;
 
-  TFMXSynEdit = class(TCustomFMXSynEdit)
+  TSynFMXEdit = class(TCustomSynFMXEdit)
   published
     property Align;
     property Anchors;
@@ -492,9 +492,9 @@ begin
   end;
 end;
 
-{ TCustomFMXSynEdit }
+{ TCustomSynFMXEdit }
 
-constructor TCustomFMXSynEdit.Create(AOwner: TComponent);
+constructor TCustomSynFMXEdit.Create(AOwner: TComponent);
 begin
   inherited;
 {$WARN SYMBOL_DEPRECATED OFF}
@@ -581,7 +581,7 @@ begin
   UpdateGutterWidth;
 end;
 
-destructor TCustomFMXSynEdit.Destroy;
+destructor TCustomSynFMXEdit.Destroy;
 begin
   UnregisterOleDropTarget(FOleDropToken);
   FHookedCommandHandlers.Free;
@@ -607,12 +607,12 @@ end;
 
 { --- Font and sizing --- }
 
-procedure TCustomFMXSynEdit.FontChanged(Sender: TObject);
+procedure TCustomSynFMXEdit.FontChanged(Sender: TObject);
 begin
   RecalcCharExtent;
 end;
 
-procedure TCustomFMXSynEdit.RecalcCharExtent;
+procedure TCustomSynFMXEdit.RecalcCharExtent;
 begin
   TSynFMXRenderer(FRenderer).SetFont(FFont);
   FCharWidth := TSynFMXRenderer(FRenderer).CharWidth;
@@ -621,7 +621,7 @@ begin
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.RecalcSizes;
+procedure TCustomSynFMXEdit.RecalcSizes;
 var
   SB: ISynEditScrollBars;
   HScrollHeight, VScrollWidth: Single;
@@ -675,13 +675,13 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.UpdateGutterWidth;
+procedure TCustomSynFMXEdit.UpdateGutterWidth;
 begin
   FGutterWidth := FGutter.RealGutterWidth;
   FTextAreaLeft := FGutterWidth;
 end;
 
-procedure TCustomFMXSynEdit.GutterChanged(Sender: TObject);
+procedure TCustomSynFMXEdit.GutterChanged(Sender: TObject);
 var
   OldWidth: Single;
 begin
@@ -692,7 +692,7 @@ begin
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.Resize;
+procedure TCustomSynFMXEdit.Resize;
 begin
   inherited;
   RecalcSizes;
@@ -700,13 +700,13 @@ end;
 
 { --- Scrolling --- }
 
-procedure TCustomFMXSynEdit.UpdateScrollBars;
+procedure TCustomSynFMXEdit.UpdateScrollBars;
 begin
   if FScrollBars <> nil then
     (FScrollBars as ISynEditScrollBars).UpdateScrollBars;
 end;
 
-procedure TCustomFMXSynEdit.SetTopLine(Value: NativeInt);
+procedure TCustomSynFMXEdit.SetTopLine(Value: NativeInt);
 var
   MaxTop: NativeInt;
 begin
@@ -722,7 +722,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SetLeftChar(Value: NativeInt);
+procedure TCustomSynFMXEdit.SetLeftChar(Value: NativeInt);
 begin
   if FWordWrap then Value := 1;
   if Value < 1 then Value := 1;
@@ -734,7 +734,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.EnsureCursorPosVisible;
+procedure TCustomSynFMXEdit.EnsureCursorPosVisible;
 var
   CaretRow: NativeInt;
   DC: TDisplayCoord;
@@ -765,7 +765,7 @@ begin
   end;
 end;
 
-function TCustomFMXSynEdit.GetMaxScrollWidth: NativeInt;
+function TCustomSynFMXEdit.GetMaxScrollWidth: NativeInt;
 var
   I, Len: NativeInt;
 begin
@@ -786,7 +786,7 @@ end;
 
 { --- Caret --- }
 
-procedure TCustomFMXSynEdit.ShowCaret;
+procedure TCustomSynFMXEdit.ShowCaret;
 begin
   FCaretVisible := True;
   FCaretBlinkOn := True;
@@ -794,26 +794,26 @@ begin
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.HideCaret;
+procedure TCustomSynFMXEdit.HideCaret;
 begin
   FCaretVisible := False;
   FCaretTimer.Enabled := False;
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.CaretTimerHandler(Sender: TObject);
+procedure TCustomSynFMXEdit.CaretTimerHandler(Sender: TObject);
 begin
   FCaretBlinkOn := not FCaretBlinkOn;
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.DoEnter;
+procedure TCustomSynFMXEdit.DoEnter;
 begin
   inherited;
   ShowCaret;
 end;
 
-procedure TCustomFMXSynEdit.DoExit;
+procedure TCustomSynFMXEdit.DoExit;
 begin
   inherited;
   HideCaret;
@@ -821,7 +821,7 @@ end;
 
 { --- Coordinate conversion --- }
 
-function TCustomFMXSynEdit.BufferCoordToPixel(const BC: TBufferCoord): TPointF;
+function TCustomSynFMXEdit.BufferCoordToPixel(const BC: TBufferCoord): TPointF;
 var
   DC: TDisplayCoord;
 begin
@@ -838,7 +838,7 @@ begin
   end;
 end;
 
-function TCustomFMXSynEdit.PixelToBufferCoord(X, Y: Single): TBufferCoord;
+function TCustomSynFMXEdit.PixelToBufferCoord(X, Y: Single): TBufferCoord;
 var
   Row, Col: Integer;
   DC: TDisplayCoord;
@@ -863,7 +863,7 @@ end;
 
 { --- Paint --- }
 
-procedure TCustomFMXSynEdit.Paint;
+procedure TCustomSynFMXEdit.Paint;
 var
   FirstLine, LastLine: NativeInt;
   Renderer: TSynFMXRenderer;
@@ -911,7 +911,7 @@ begin
     PaintCaret(Canvas);
 end;
 
-procedure TCustomFMXSynEdit.PaintGutter(Canvas: TCanvas;
+procedure TCustomSynFMXEdit.PaintGutter(Canvas: TCanvas;
   FirstLine, LastLine: NativeInt);
 var
   Renderer: TSynFMXRenderer;
@@ -961,7 +961,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.PaintTextLines(Canvas: TCanvas;
+procedure TCustomSynFMXEdit.PaintTextLines(Canvas: TCanvas;
   FirstLine, LastLine: NativeInt);
 var
   Renderer: TSynFMXRenderer;
@@ -1344,7 +1344,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.PaintCaret(Canvas: TCanvas);
+procedure TCustomSynFMXEdit.PaintCaret(Canvas: TCanvas);
 var
   Renderer: TSynFMXRenderer;
   Pt: TPointF;
@@ -1369,7 +1369,7 @@ end;
 
 { --- Lines change notification --- }
 
-procedure TCustomFMXSynEdit.LinesChanged(Sender: TObject);
+procedure TCustomSynFMXEdit.LinesChanged(Sender: TObject);
 begin
   FMaxScrollWidthValid := False;
   if FWordWrap and Assigned(FWordWrapHelper) then
@@ -1384,12 +1384,12 @@ begin
     FOnChange(Self);
 end;
 
-procedure TCustomFMXSynEdit.BeginUpdate;
+procedure TCustomSynFMXEdit.BeginUpdate;
 begin
   Inc(FUpdateCount);
 end;
 
-procedure TCustomFMXSynEdit.EndUpdate;
+procedure TCustomSynFMXEdit.EndUpdate;
 begin
   Dec(FUpdateCount);
   if FUpdateCount <= 0 then
@@ -1407,7 +1407,7 @@ begin
   if Cond then Result := TrueVal else Result := FalseVal;
 end;
 
-procedure TCustomFMXSynEdit.DialogKey(var Key: Word; Shift: TShiftState);
+procedure TCustomSynFMXEdit.DialogKey(var Key: Word; Shift: TShiftState);
 begin
   // Intercept Tab/Shift+Tab: execute as editor command instead of focus navigation
   if Key = vkTab then
@@ -1425,7 +1425,7 @@ begin
   inherited;
 end;
 
-procedure TCustomFMXSynEdit.KeyDown(var Key: Word; var KeyChar: WideChar;
+procedure TCustomSynFMXEdit.KeyDown(var Key: Word; var KeyChar: WideChar;
   Shift: TShiftState);
 var
   Cmd: TSynEditorCommand;
@@ -1553,7 +1553,7 @@ end;
 
 { --- Range scanning --- }
 
-procedure TCustomFMXSynEdit.ScanRanges;
+procedure TCustomSynFMXEdit.ScanRanges;
 var
   I: Integer;
 begin
@@ -1570,7 +1570,7 @@ begin
   end;
 end;
 
-function TCustomFMXSynEdit.ScanFrom(Index: NativeInt): NativeInt;
+function TCustomSynFMXEdit.ScanFrom(Index: NativeInt): NativeInt;
 var
   iRange: TSynEditRange;
 begin
@@ -1596,12 +1596,12 @@ end;
 
 { --- Command execution --- }
 
-function TCustomFMXSynEdit.ColumnSelectionStart: TBufferCoord;
+function TCustomSynFMXEdit.ColumnSelectionStart: TBufferCoord;
 begin
   Result := FSelections.ColumnSelectionStart;
 end;
 
-procedure TCustomFMXSynEdit.CommandProcessor(Command: TSynEditorCommand;
+procedure TCustomSynFMXEdit.CommandProcessor(Command: TSynEditorCommand;
   AChar: WideChar; Data: Pointer);
 var
   CommandInfo: TSynCommandInfo;
@@ -1636,7 +1636,7 @@ begin
     NotifyHookedCommandHandlers(True, Command, AChar, Data);
 end;
 
-procedure TCustomFMXSynEdit.ExecuteMultiCaretCommand(
+procedure TCustomSynFMXEdit.ExecuteMultiCaretCommand(
   Command: TSynEditorCommand; AChar: WideChar);
 var
   OldTopLine, OldLeftChar: NativeInt;
@@ -1669,7 +1669,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SelectAllMatchingText;
+procedure TCustomSynFMXEdit.SelectAllMatchingText;
 var
   Engine: TSynEditSearchCustom;
   SearchOptions: TSynSearchOptions;
@@ -1732,7 +1732,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.CaretsAtLineEnds;
+procedure TCustomSynFMXEdit.CaretsAtLineEnds;
 var
   SelList: TList<TSynSelection>;
   Sel: TSynSelection;
@@ -1769,7 +1769,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.ExecuteCommand(Command: TSynEditorCommand;
+procedure TCustomSynFMXEdit.ExecuteCommand(Command: TSynEditorCommand;
   AChar: WideChar);
 var
   FirstAffectedLine: NativeInt;
@@ -2129,7 +2129,7 @@ end;
 
 { --- Navigation --- }
 
-procedure TCustomFMXSynEdit.MoveCaretHorz(DX: Integer; SelectionCmd: Boolean);
+procedure TCustomSynFMXEdit.MoveCaretHorz(DX: Integer; SelectionCmd: Boolean);
 var
   NewCaret: TBufferCoord;
   LineLen: Integer;
@@ -2165,7 +2165,7 @@ begin
   MoveCaretAndSelection(NewCaret, SelectionCmd);
 end;
 
-procedure TCustomFMXSynEdit.MoveCaretVert(DY: Integer; SelectionCmd: Boolean);
+procedure TCustomSynFMXEdit.MoveCaretVert(DY: Integer; SelectionCmd: Boolean);
 var
   NewCaret: TBufferCoord;
   LineLen: Integer;
@@ -2218,7 +2218,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.MoveCaretAndSelection(const NewCaret: TBufferCoord;
+procedure TCustomSynFMXEdit.MoveCaretAndSelection(const NewCaret: TBufferCoord;
   SelectionCmd: Boolean);
 begin
   if SelectionCmd then
@@ -2243,7 +2243,7 @@ end;
 
 { --- Editing operations --- }
 
-procedure TCustomFMXSynEdit.InsertCharAtCursor(AChar: WideChar);
+procedure TCustomSynFMXEdit.InsertCharAtCursor(AChar: WideChar);
 var
   SLine: string;
 begin
@@ -2273,7 +2273,7 @@ begin
   EnsureCursorPosVisible;
 end;
 
-procedure TCustomFMXSynEdit.DoDeleteChar;
+procedure TCustomSynFMXEdit.DoDeleteChar;
 var
   SLine: string;
 begin
@@ -2293,7 +2293,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.DoDeleteLastChar;
+procedure TCustomSynFMXEdit.DoDeleteLastChar;
 var
   SLine: string;
 begin
@@ -2323,7 +2323,7 @@ begin
   EnsureCursorPosVisible;
 end;
 
-procedure TCustomFMXSynEdit.DoInsertLine;
+procedure TCustomSynFMXEdit.DoInsertLine;
 var
   SLine, LeftPart, RightPart, Indent: string;
 begin
@@ -2354,7 +2354,7 @@ begin
   EnsureCursorPosVisible;
 end;
 
-procedure TCustomFMXSynEdit.DoDeleteSelection;
+procedure TCustomSynFMXEdit.DoDeleteSelection;
 var
   SelBC1, SelBC2: TBufferCoord;
   FirstLine, LastLine: string;
@@ -2396,7 +2396,7 @@ begin
   FSelection.LastPosX := -1;
 end;
 
-procedure TCustomFMXSynEdit.SetSelectedTextPrimitive(const Value: string);
+procedure TCustomSynFMXEdit.SetSelectedTextPrimitive(const Value: string);
 begin
   FUndoRedo.BeginBlock(Self);
   try
@@ -2455,12 +2455,12 @@ end;
 
 { --- Selection --- }
 
-function TCustomFMXSynEdit.GetSelAvail: Boolean;
+function TCustomSynFMXEdit.GetSelAvail: Boolean;
 begin
   Result := FSelection.Start <> FSelection.Stop;
 end;
 
-function TCustomFMXSynEdit.GetSelText: string;
+function TCustomSynFMXEdit.GetSelText: string;
 var
   SelBC1, SelBC2: TBufferCoord;
 begin
@@ -2479,7 +2479,7 @@ begin
   Result := GetTextRange(SelBC1, SelBC2);
 end;
 
-function TCustomFMXSynEdit.GetTextRange(AStart, AEnd: TBufferCoord): string;
+function TCustomSynFMXEdit.GetTextRange(AStart, AEnd: TBufferCoord): string;
 var
   I: NativeInt;
   SB: TStringBuilder;
@@ -2510,7 +2510,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SelectAll;
+procedure TCustomSynFMXEdit.SelectAll;
 begin
   if FLines.CountNative > 0 then
   begin
@@ -2524,7 +2524,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.ClearSelection;
+procedure TCustomSynFMXEdit.ClearSelection;
 begin
   FSelection.Start := GetCaretXY;
   FSelection.Stop := FSelection.Start;
@@ -2532,7 +2532,7 @@ begin
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.SetBlockBegin(Value: TBufferCoord);
+procedure TCustomSynFMXEdit.SetBlockBegin(Value: TBufferCoord);
 begin
   Value.Line := Max(Value.Line, 1);
   Value.Char := Max(Value.Char, 1);
@@ -2545,7 +2545,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SetBlockEnd(Value: TBufferCoord);
+procedure TCustomSynFMXEdit.SetBlockEnd(Value: TBufferCoord);
 begin
   Value.Line := Max(Value.Line, 1);
   Value.Char := Max(Value.Char, 1);
@@ -2557,7 +2557,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SetCaretAndSelection(const ACaretXY, ABlockBegin,
+procedure TCustomSynFMXEdit.SetCaretAndSelection(const ACaretXY, ABlockBegin,
   ABlockEnd: TBufferCoord);
 begin
   FSelection.Start := ABlockBegin;
@@ -2571,7 +2571,7 @@ end;
 
 { --- Clipboard --- }
 
-procedure TCustomFMXSynEdit.CopyToClipboard;
+procedure TCustomSynFMXEdit.CopyToClipboard;
 var
   S: string;
 begin
@@ -2580,7 +2580,7 @@ begin
     SetClipboardText(S);
 end;
 
-procedure TCustomFMXSynEdit.CutToClipboard;
+procedure TCustomSynFMXEdit.CutToClipboard;
 begin
   if not FReadOnly and GetSelAvail then
   begin
@@ -2595,7 +2595,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.PasteFromClipboard;
+procedure TCustomSynFMXEdit.PasteFromClipboard;
 var
   S: string;
 begin
@@ -2607,7 +2607,7 @@ end;
 
 { --- Undo/Redo --- }
 
-procedure TCustomFMXSynEdit.Undo;
+procedure TCustomSynFMXEdit.Undo;
 begin
   if FUndoRedo.CanUndo then
   begin
@@ -2616,7 +2616,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.Redo;
+procedure TCustomSynFMXEdit.Redo;
 begin
   if FUndoRedo.CanRedo then
   begin
@@ -2627,7 +2627,7 @@ end;
 
 { --- File I/O --- }
 
-procedure TCustomFMXSynEdit.LoadFromFile(const AFileName: string);
+procedure TCustomSynFMXEdit.LoadFromFile(const AFileName: string);
 var
   Stream: TFileStream;
 begin
@@ -2639,7 +2639,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SaveToFile(const AFileName: string);
+procedure TCustomSynFMXEdit.SaveToFile(const AFileName: string);
 var
   Stream: TFileStream;
 begin
@@ -2651,7 +2651,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.LoadFromStream(AStream: TStream);
+procedure TCustomSynFMXEdit.LoadFromStream(AStream: TStream);
 begin
   BeginUpdate;
   try
@@ -2677,13 +2677,13 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SaveToStream(AStream: TStream);
+procedure TCustomSynFMXEdit.SaveToStream(AStream: TStream);
 begin
   FLines.SaveToStream(AStream);
   FUndoRedo.Modified := False;
 end;
 
-procedure TCustomFMXSynEdit.ClearAll;
+procedure TCustomSynFMXEdit.ClearAll;
 begin
   BeginUpdate;
   try
@@ -2710,7 +2710,7 @@ end;
 
 { --- Bookmarks --- }
 
-procedure TCustomFMXSynEdit.SetBookmark(ABookmark: Integer; X, Y: NativeInt);
+procedure TCustomSynFMXEdit.SetBookmark(ABookmark: Integer; X, Y: NativeInt);
 var
   Mark: TSynFMXEditMark;
 begin
@@ -2741,7 +2741,7 @@ begin
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.ClearBookmark(ABookmark: NativeInt);
+procedure TCustomSynFMXEdit.ClearBookmark(ABookmark: NativeInt);
 var
   Idx: NativeInt;
 begin
@@ -2758,7 +2758,7 @@ begin
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.GotoBookmark(ABookmark: Integer);
+procedure TCustomSynFMXEdit.GotoBookmark(ABookmark: Integer);
 begin
   if (ABookmark < 0) or (ABookmark > 9) then Exit;
   if FBookmarks[ABookmark] = nil then Exit;
@@ -2768,7 +2768,7 @@ begin
   EnsureCursorPosVisible;
 end;
 
-function TCustomFMXSynEdit.GetBookmark(ABookmark: NativeInt;
+function TCustomSynFMXEdit.GetBookmark(ABookmark: NativeInt;
   var X, Y: NativeInt): Boolean;
 begin
   Result := False;
@@ -2779,7 +2779,7 @@ begin
   Result := True;
 end;
 
-function TCustomFMXSynEdit.IsBookmarkSet(ABookmark: NativeInt): Boolean;
+function TCustomSynFMXEdit.IsBookmarkSet(ABookmark: NativeInt): Boolean;
 begin
   Result := (ABookmark >= 0) and (ABookmark <= 9) and
     (FBookmarks[ABookmark] <> nil);
@@ -2787,7 +2787,7 @@ end;
 
 { --- Mouse handling --- }
 
-procedure TCustomFMXSynEdit.MouseDown(Button: TMouseButton; Shift: TShiftState;
+procedure TCustomSynFMXEdit.MouseDown(Button: TMouseButton; Shift: TShiftState;
   X, Y: Single);
 var
   BC: TBufferCoord;
@@ -2862,7 +2862,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.MouseMove(Shift: TShiftState; X, Y: Single);
+procedure TCustomSynFMXEdit.MouseMove(Shift: TShiftState; X, Y: Single);
 var
   BC: TBufferCoord;
 begin
@@ -2902,7 +2902,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.MouseUp(Button: TMouseButton; Shift: TShiftState;
+procedure TCustomSynFMXEdit.MouseUp(Button: TMouseButton; Shift: TShiftState;
   X, Y: Single);
 var
   BC: TBufferCoord;
@@ -2921,7 +2921,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.MouseWheel(Shift: TShiftState; WheelDelta: Integer;
+procedure TCustomSynFMXEdit.MouseWheel(Shift: TShiftState; WheelDelta: Integer;
   var Handled: Boolean);
 begin
   inherited;
@@ -2935,7 +2935,7 @@ end;
 
 { --- Drag-and-drop --- }
 
-function TCustomFMXSynEdit.IsPointInSelection(const BC: TBufferCoord): Boolean;
+function TCustomSynFMXEdit.IsPointInSelection(const BC: TBufferCoord): Boolean;
 var
   Index: TSynNativeInt;
 begin
@@ -2943,7 +2943,7 @@ begin
     and not FSelections[Index].IsEmpty;
 end;
 
-procedure TCustomFMXSynEdit.EnsureOleDropTarget;
+procedure TCustomSynFMXEdit.EnsureOleDropTarget;
 begin
   if FOleDropRegistered then Exit;
   if Root = nil then Exit;
@@ -2951,7 +2951,7 @@ begin
   FOleDropToken := RegisterOleDropTarget(Self);
 end;
 
-procedure TCustomFMXSynEdit.DoDragDropOperation;
+procedure TCustomSynFMXEdit.DoDragDropOperation;
 var
   Platform: ISynDragDropPlatform;
   DragData: TSynDragData;
@@ -2986,7 +2986,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.DragOver(const Data: TDragObject;
+procedure TCustomSynFMXEdit.DragOver(const Data: TDragObject;
   const Point: TPointF; var Operation: TDragOperation);
 var
   BC: TBufferCoord;
@@ -3015,7 +3015,7 @@ begin
   ComputeDragScroll(Point.X, Point.Y);
 end;
 
-procedure TCustomFMXSynEdit.DragDrop(const Data: TDragObject;
+procedure TCustomSynFMXEdit.DragDrop(const Data: TDragObject;
   const Point: TPointF);
 var
   IsMove: Boolean;
@@ -3035,7 +3035,7 @@ begin
     PixelToBufferCoord(Point.X, Point.Y), FIsDragSource, IsMove);
 end;
 
-procedure TCustomFMXSynEdit.DropTextAtPos(const DropText: string;
+procedure TCustomSynFMXEdit.DropTextAtPos(const DropText: string;
   DropPos: TBufferCoord; IsInternal, IsMove: Boolean);
 var
   vBB, vBE: TBufferCoord;
@@ -3086,14 +3086,14 @@ begin
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.DragLeave;
+procedure TCustomSynFMXEdit.DragLeave;
 begin
   inherited;
   StopDragScroll;
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.DragEnd;
+procedure TCustomSynFMXEdit.DragEnd;
 begin
   inherited;
   FIsDragSource := False;
@@ -3102,7 +3102,7 @@ begin
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.ComputeDragScroll(X, Y: Single);
+procedure TCustomSynFMXEdit.ComputeDragScroll(X, Y: Single);
 const
   ScrollMargin = 20;
 begin
@@ -3123,7 +3123,7 @@ begin
     (FDragScrollDeltaX <> 0) or (FDragScrollDeltaY <> 0);
 end;
 
-procedure TCustomFMXSynEdit.DragScrollTimerHandler(Sender: TObject);
+procedure TCustomSynFMXEdit.DragScrollTimerHandler(Sender: TObject);
 begin
   if FDragScrollDeltaY <> 0 then
     TopLine := TopLine + FDragScrollDeltaY;
@@ -3131,7 +3131,7 @@ begin
     LeftChar := LeftChar + FDragScrollDeltaX;
 end;
 
-procedure TCustomFMXSynEdit.StopDragScroll;
+procedure TCustomSynFMXEdit.StopDragScroll;
 begin
   FDragScrollTimer.Enabled := False;
   FDragScrollDeltaX := 0;
@@ -3140,7 +3140,7 @@ end;
 
 { --- Property setters --- }
 
-procedure TCustomFMXSynEdit.SetHighlighter(const Value: TSynCustomHighlighter);
+procedure TCustomSynFMXEdit.SetHighlighter(const Value: TSynCustomHighlighter);
 begin
   if FHighlighter <> Value then
   begin
@@ -3156,7 +3156,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SetTabWidth(Value: Integer);
+procedure TCustomSynFMXEdit.SetTabWidth(Value: Integer);
 begin
   if (Value > 0) and (Value <> FTabWidth) then
   begin
@@ -3171,12 +3171,12 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SetReadOnly(Value: Boolean);
+procedure TCustomSynFMXEdit.SetReadOnly(Value: Boolean);
 begin
   FReadOnly := Value;
 end;
 
-procedure TCustomFMXSynEdit.SetCaretX(Value: NativeInt);
+procedure TCustomSynFMXEdit.SetCaretX(Value: NativeInt);
 begin
   if Value < 1 then Value := 1;
   if FSelection.Caret.Char <> Value then
@@ -3189,7 +3189,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SetCaretY(Value: NativeInt);
+procedure TCustomSynFMXEdit.SetCaretY(Value: NativeInt);
 begin
   if Value < 1 then Value := 1;
   if FSelection.Caret.Line <> Value then
@@ -3201,32 +3201,32 @@ begin
   end;
 end;
 
-function TCustomFMXSynEdit.GetCaretX: NativeInt;
+function TCustomSynFMXEdit.GetCaretX: NativeInt;
 begin
   Result := FSelection.Caret.Char;
 end;
 
-function TCustomFMXSynEdit.GetCaretY: NativeInt;
+function TCustomSynFMXEdit.GetCaretY: NativeInt;
 begin
   Result := FSelection.Caret.Line;
 end;
 
-function TCustomFMXSynEdit.GetBlockBegin: TBufferCoord;
+function TCustomSynFMXEdit.GetBlockBegin: TBufferCoord;
 begin
   Result := FSelection.Start;
 end;
 
-function TCustomFMXSynEdit.GetBlockEnd: TBufferCoord;
+function TCustomSynFMXEdit.GetBlockEnd: TBufferCoord;
 begin
   Result := FSelection.Stop;
 end;
 
-function TCustomFMXSynEdit.GetCaretXY: TBufferCoord;
+function TCustomSynFMXEdit.GetCaretXY: TBufferCoord;
 begin
   Result := FSelection.Caret;
 end;
 
-procedure TCustomFMXSynEdit.SetCaretXY(const Value: TBufferCoord);
+procedure TCustomSynFMXEdit.SetCaretXY(const Value: TBufferCoord);
 begin
   FSelection.Caret.Char := Max(1, Value.Char);
   FSelection.Caret.Line := Max(1, Value.Line);
@@ -3240,7 +3240,7 @@ begin
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.SetRightEdge(Value: Integer);
+procedure TCustomSynFMXEdit.SetRightEdge(Value: Integer);
 begin
   if FRightEdge <> Value then
   begin
@@ -3249,7 +3249,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SetRightEdgeColor(Value: TColor);
+procedure TCustomSynFMXEdit.SetRightEdgeColor(Value: TColor);
 begin
   if FRightEdgeColor <> Value then
   begin
@@ -3258,7 +3258,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SetActiveLineColor(Value: TColor);
+procedure TCustomSynFMXEdit.SetActiveLineColor(Value: TColor);
 begin
   if FActiveLineColor <> Value then
   begin
@@ -3267,7 +3267,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SetOptions(Value: TSynEditorOptions);
+procedure TCustomSynFMXEdit.SetOptions(Value: TSynEditorOptions);
 begin
   if FOptions <> Value then
   begin
@@ -3277,17 +3277,17 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.SetScrollOptions(Value: TSynEditorScrollOptions);
+procedure TCustomSynFMXEdit.SetScrollOptions(Value: TSynEditorScrollOptions);
 begin
   FScrollOptions := Value;
 end;
 
-function TCustomFMXSynEdit.GetText: string;
+function TCustomSynFMXEdit.GetText: string;
 begin
   Result := FLines.Text;
 end;
 
-procedure TCustomFMXSynEdit.SetText(const Value: string);
+procedure TCustomSynFMXEdit.SetText(const Value: string);
 begin
   FLines.Text := Value;
   FSelection.Caret.Char := 1;
@@ -3301,29 +3301,29 @@ begin
   Repaint;
 end;
 
-function TCustomFMXSynEdit.GetLineCount: NativeInt;
+function TCustomSynFMXEdit.GetLineCount: NativeInt;
 begin
   Result := FLines.CountNative;
 end;
 
-function TCustomFMXSynEdit.GetCanUndo: Boolean;
+function TCustomSynFMXEdit.GetCanUndo: Boolean;
 begin
   Result := (FUndoRedo <> nil) and FUndoRedo.CanUndo;
 end;
 
-function TCustomFMXSynEdit.GetCanRedo: Boolean;
+function TCustomSynFMXEdit.GetCanRedo: Boolean;
 begin
   Result := (FUndoRedo <> nil) and FUndoRedo.CanRedo;
 end;
 
-function TCustomFMXSynEdit.GetModified: Boolean;
+function TCustomSynFMXEdit.GetModified: Boolean;
 begin
   Result := (FUndoRedo <> nil) and FUndoRedo.Modified;
 end;
 
 { --- Notification --- }
 
-procedure TCustomFMXSynEdit.Notification(AComponent: TComponent;
+procedure TCustomSynFMXEdit.Notification(AComponent: TComponent;
   Operation: TOperation);
 begin
   inherited;
@@ -3338,7 +3338,7 @@ end;
 
 { --- Row/Line mapping --- }
 
-function TCustomFMXSynEdit.LineToRow(aLine: NativeInt): NativeInt;
+function TCustomSynFMXEdit.LineToRow(aLine: NativeInt): NativeInt;
 begin
   if FWordWrap and Assigned(FWordWrapHelper) then
     Result := FWordWrapHelper.LineToRow(aLine)
@@ -3348,7 +3348,7 @@ begin
     Result := aLine;
 end;
 
-function TCustomFMXSynEdit.RowToLine(aRow: NativeInt): NativeInt;
+function TCustomSynFMXEdit.RowToLine(aRow: NativeInt): NativeInt;
 begin
   if FWordWrap and Assigned(FWordWrapHelper) then
     Result := FWordWrapHelper.RowToLine(aRow)
@@ -3358,7 +3358,7 @@ begin
     Result := aRow;
 end;
 
-function TCustomFMXSynEdit.BufferToDisplayPos(
+function TCustomSynFMXEdit.BufferToDisplayPos(
   const P: TBufferCoord): TDisplayCoord;
 begin
   if FWordWrap and Assigned(FWordWrapHelper) then
@@ -3367,7 +3367,7 @@ begin
     Result := DisplayCoord(P.Char, LineToRow(P.Line));
 end;
 
-function TCustomFMXSynEdit.DisplayToBufferPos(
+function TCustomSynFMXEdit.DisplayToBufferPos(
   const P: TDisplayCoord): TBufferCoord;
 begin
   if FWordWrap and Assigned(FWordWrapHelper) then
@@ -3376,7 +3376,7 @@ begin
     Result := BufferCoord(P.Column, RowToLine(P.Row));
 end;
 
-function TCustomFMXSynEdit.GetRowLength(ARow: NativeInt): NativeInt;
+function TCustomSynFMXEdit.GetRowLength(ARow: NativeInt): NativeInt;
 begin
   if FWordWrap and Assigned(FWordWrapHelper) then
     Result := FWordWrapHelper.GetRowLength(ARow)
@@ -3390,7 +3390,7 @@ begin
   end;
 end;
 
-function TCustomFMXSynEdit.GetDisplayRowCount: NativeInt;
+function TCustomSynFMXEdit.GetDisplayRowCount: NativeInt;
 begin
   if FWordWrap and Assigned(FWordWrapHelper) then
     Result := FWordWrapHelper.RowCount
@@ -3402,7 +3402,7 @@ end;
 
 { --- Word Wrap --- }
 
-function TCustomFMXSynEdit.GetWrapAreaWidth: Integer;
+function TCustomSynFMXEdit.GetWrapAreaWidth: Integer;
 begin
   if FCharWidth > 0 then
     Result := ToInt32(Max(1, Trunc((Width - FGutterWidth) / FCharWidth)))
@@ -3410,7 +3410,7 @@ begin
     Result := 80;
 end;
 
-procedure TCustomFMXSynEdit.SetWordWrap(Value: Boolean);
+procedure TCustomSynFMXEdit.SetWordWrap(Value: Boolean);
 begin
   if FWordWrap = Value then Exit;
   // Mutually exclusive with code folding
@@ -3433,7 +3433,7 @@ end;
 
 { --- Code Folding --- }
 
-procedure TCustomFMXSynEdit.SetUseCodeFolding(const Value: Boolean);
+procedure TCustomSynFMXEdit.SetUseCodeFolding(const Value: Boolean);
 var
   ValidValue: Boolean;
 begin
@@ -3479,19 +3479,19 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.OnCodeFoldingChange(Sender: TObject);
+procedure TCustomSynFMXEdit.OnCodeFoldingChange(Sender: TObject);
 begin
   UpdateGutterWidth;
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.FullFoldScan;
+procedure TCustomSynFMXEdit.FullFoldScan;
 begin
   if FUseCodeFolding then
     ReScanForFoldRanges(0, FLines.CountNative - 1);
 end;
 
-procedure TCustomFMXSynEdit.ReScanForFoldRanges(FromLine, ToLine: NativeInt);
+procedure TCustomSynFMXEdit.ReScanForFoldRanges(FromLine, ToLine: NativeInt);
 var
   AdjustedToLine: NativeInt;
 begin
@@ -3505,7 +3505,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.ScanForFoldRanges(FoldRanges: TSynFoldRanges;
+procedure TCustomSynFMXEdit.ScanForFoldRanges(FoldRanges: TSynFoldRanges;
   LinesToScan: TStrings; FromLine, ToLine: NativeInt);
 begin
   if FHighlighter is TSynCustomCodeFoldingHighlighter then
@@ -3516,7 +3516,7 @@ begin
     FOnScanForFoldRanges(Self, FoldRanges, LinesToScan, FromLine, ToLine);
 end;
 
-procedure TCustomFMXSynEdit.Collapse(FoldRangeIndex: NativeInt; Invalidate: Boolean);
+procedure TCustomSynFMXEdit.Collapse(FoldRangeIndex: NativeInt; Invalidate: Boolean);
 var
   Range: TSynFoldRange;
 begin
@@ -3536,7 +3536,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.Uncollapse(FoldRangeIndex: NativeInt; Invalidate: Boolean);
+procedure TCustomSynFMXEdit.Uncollapse(FoldRangeIndex: NativeInt; Invalidate: Boolean);
 begin
   if not FUseCodeFolding then Exit;
 
@@ -3548,7 +3548,7 @@ begin
   end;
 end;
 
-procedure TCustomFMXSynEdit.CollapseAll;
+procedure TCustomSynFMXEdit.CollapseAll;
 var
   Index: TSynNativeInt;
 begin
@@ -3567,7 +3567,7 @@ begin
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.UncollapseAll;
+procedure TCustomSynFMXEdit.UncollapseAll;
 var
   I: NativeInt;
 begin
@@ -3580,7 +3580,7 @@ begin
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.CollapseNearest;
+procedure TCustomSynFMXEdit.CollapseNearest;
 var
   Index: TSynNativeInt;
 begin
@@ -3590,7 +3590,7 @@ begin
   EnsureCursorPosVisible;
 end;
 
-procedure TCustomFMXSynEdit.UncollapseNearest;
+procedure TCustomSynFMXEdit.UncollapseNearest;
 var
   Index: TSynNativeInt;
 begin
@@ -3600,7 +3600,7 @@ begin
   EnsureCursorPosVisible;
 end;
 
-procedure TCustomFMXSynEdit.CollapseLevel(Level: Integer);
+procedure TCustomSynFMXEdit.CollapseLevel(Level: Integer);
 var
   Index: TSynNativeInt;
 begin
@@ -3619,7 +3619,7 @@ begin
   Repaint;
 end;
 
-procedure TCustomFMXSynEdit.UncollapseLevel(Level: Integer);
+procedure TCustomSynFMXEdit.UncollapseLevel(Level: Integer);
 begin
   if not FUseCodeFolding then Exit;
   FAllFoldRanges.UnCollapseLevel(Level);
@@ -3631,7 +3631,7 @@ end;
 
 { --- Search/Replace --- }
 
-procedure TCustomFMXSynEdit.SetSearchEngine(Value: TSynEditSearchCustom);
+procedure TCustomSynFMXEdit.SetSearchEngine(Value: TSynEditSearchCustom);
 begin
   if FSearchEngine <> Value then
   begin
@@ -3643,7 +3643,7 @@ begin
   end;
 end;
 
-function TCustomFMXSynEdit.DoOnReplaceText(const ASearch, AReplace: string;
+function TCustomSynFMXEdit.DoOnReplaceText(const ASearch, AReplace: string;
   Line, Column: NativeInt): TSynReplaceAction;
 begin
   Result := raCancel;
@@ -3651,7 +3651,7 @@ begin
     FOnReplaceText(Self, ASearch, AReplace, Line, Column, Result);
 end;
 
-function TCustomFMXSynEdit.SearchReplace(const ASearch, AReplace: string;
+function TCustomSynFMXEdit.SearchReplace(const ASearch, AReplace: string;
   AOptions: TSynSearchOptions): Integer;
 var
   ptStart, ptEnd: TBufferCoord;
@@ -3840,28 +3840,28 @@ end;
 
 { --- Plugin support --- }
 
-procedure TCustomFMXSynEdit.RegisterPlugin(APlugin: TSynFMXEditPlugin);
+procedure TCustomSynFMXEdit.RegisterPlugin(APlugin: TSynFMXEditPlugin);
 begin
   if FPlugins.IndexOf(APlugin) < 0 then
     FPlugins.Add(APlugin);
 end;
 
-procedure TCustomFMXSynEdit.UnregisterPlugin(APlugin: TSynFMXEditPlugin);
+procedure TCustomSynFMXEdit.UnregisterPlugin(APlugin: TSynFMXEditPlugin);
 begin
   FPlugins.Remove(APlugin);
 end;
 
-procedure TCustomFMXSynEdit.AddKeyDownHandler(aHandler: TKeyEvent);
+procedure TCustomSynFMXEdit.AddKeyDownHandler(aHandler: TKeyEvent);
 begin
   FKbdHandler.AddKeyDownHandler(aHandler);
 end;
 
-procedure TCustomFMXSynEdit.RemoveKeyDownHandler(aHandler: TKeyEvent);
+procedure TCustomSynFMXEdit.RemoveKeyDownHandler(aHandler: TKeyEvent);
 begin
   FKbdHandler.RemoveKeyDownHandler(aHandler);
 end;
 
-procedure TCustomFMXSynEdit.RegisterCommandHandler(
+procedure TCustomSynFMXEdit.RegisterCommandHandler(
   const AHandlerProc: THookedCommandEvent; AHandlerData: Pointer);
 begin
   if not Assigned(AHandlerProc) then Exit;
@@ -3871,7 +3871,7 @@ begin
   FHookedCommandHandlers.AddOrSetValue(AHandlerProc, AHandlerData);
 end;
 
-procedure TCustomFMXSynEdit.UnregisterCommandHandler(AHandlerProc:
+procedure TCustomSynFMXEdit.UnregisterCommandHandler(AHandlerProc:
   THookedCommandEvent);
 begin
   if not (Assigned(AHandlerProc) and Assigned(FHookedCommandHandlers)) then
@@ -3880,7 +3880,7 @@ begin
   FHookedCommandHandlers.Remove(AHandlerProc);
 end;
 
-procedure TCustomFMXSynEdit.NotifyHookedCommandHandlers(
+procedure TCustomSynFMXEdit.NotifyHookedCommandHandlers(
   AfterProcessing: Boolean; var Command: TSynEditorCommand;
   var AChar: WideChar; Data: Pointer);
 var
@@ -3898,7 +3898,7 @@ begin
     Command := ecNone;
 end;
 
-procedure TCustomFMXSynEdit.DoPluginAfterPaint(Canvas: TCanvas;
+procedure TCustomSynFMXEdit.DoPluginAfterPaint(Canvas: TCanvas;
   const AClip: TRectF; FirstLine, LastLine: NativeInt);
 var
   I: NativeInt;
@@ -3912,19 +3912,19 @@ begin
   end;
 end;
 
-function TCustomFMXSynEdit.GetLines: TSynEditStringList;
+function TCustomSynFMXEdit.GetLines: TSynEditStringList;
 begin
   Result := FLines;
 end;
 
-procedure TCustomFMXSynEdit.SetLines(const AValue: TSynEditStringList);
+procedure TCustomSynFMXEdit.SetLines(const AValue: TSynEditStringList);
 begin
   FLines.Assign(AValue);
 end;
 
 { TSynFMXEditPlugin }
 
-constructor TSynFMXEditPlugin.Create(AOwner: TCustomFMXSynEdit;
+constructor TSynFMXEditPlugin.Create(AOwner: TCustomSynFMXEdit;
   AHandlers: TPlugInHandlers);
 begin
   inherited Create;
