@@ -55,7 +55,7 @@ uses
   Vcl.SynAutoCorrect,
   SynEditSearch,
   SynEditRegexSearch,
-  SynHighlighterManager,
+  Vcl.SynHighlighterManager,
   Vcl.SynEditOptionsDialog,
   SynHighlighterADSP21xx,
   SynHighlighterAsm,

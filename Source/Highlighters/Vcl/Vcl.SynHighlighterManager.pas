@@ -38,7 +38,7 @@ Known Issues:
 Provides a component to manage many highlighters in a single project.
 }
 
-unit SynHighlighterManager;
+unit Vcl.SynHighlighterManager;
 
 {$I SynEdit.inc}
 
