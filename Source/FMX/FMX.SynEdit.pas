@@ -301,7 +301,15 @@ type
     procedure UnregisterPlugin(APlugin: TSynFMXEditPlugin);
     // Keyboard handler chain
     procedure AddKeyDownHandler(aHandler: TKeyEvent);
+    procedure AddKeyUpHandler(aHandler: TKeyEvent);
+    procedure AddMouseCursorHandler(aHandler: TMouseCursorEvent);
+    procedure AddMouseDownHandler(aHandler: TMouseEvent);
+    procedure AddMouseUpHandler(aHandler: TMouseEvent);
     procedure RemoveKeyDownHandler(aHandler: TKeyEvent);
+    procedure RemoveKeyUpHandler(aHandler: TKeyEvent);
+    procedure RemoveMouseCursorHandler(aHandler: TMouseCursorEvent);
+    procedure RemoveMouseDownHandler(aHandler: TMouseEvent);
+    procedure RemoveMouseUpHandler(aHandler: TMouseEvent);
     // Row/Line mapping and coordinate conversion
     function LineToRow(aLine: NativeInt): NativeInt;
     function RowToLine(aRow: NativeInt): NativeInt;
@@ -381,6 +389,7 @@ type
     FOwner: TCustomSynFMXEdit;
   protected
     FHandlers: TPlugInHandlers;
+    property Editor: TCustomSynFMXEdit read FOwner;
   public
     constructor Create(AOwner: TCustomSynFMXEdit;
       AHandlers: TPlugInHandlers = []); virtual;
@@ -3856,9 +3865,49 @@ begin
   FKbdHandler.AddKeyDownHandler(aHandler);
 end;
 
+procedure TCustomSynFMXEdit.AddKeyUpHandler(aHandler: TKeyEvent);
+begin
+  FKbdHandler.AddKeyUpHandler(aHandler);
+end;
+
+procedure TCustomSynFMXEdit.AddMouseCursorHandler(aHandler: TMouseCursorEvent);
+begin
+  FKbdHandler.AddMouseCursorHandler(aHandler);
+end;
+
+procedure TCustomSynFMXEdit.AddMouseDownHandler(aHandler: TMouseEvent);
+begin
+  FKbdHandler.AddMouseDownHandler(aHandler);
+end;
+
+procedure TCustomSynFMXEdit.AddMouseUpHandler(aHandler: TMouseEvent);
+begin
+  FKbdHandler.AddMouseUpHandler(aHandler);
+end;
+
 procedure TCustomSynFMXEdit.RemoveKeyDownHandler(aHandler: TKeyEvent);
 begin
   FKbdHandler.RemoveKeyDownHandler(aHandler);
+end;
+
+procedure TCustomSynFMXEdit.RemoveKeyUpHandler(aHandler: TKeyEvent);
+begin
+  FKbdHandler.RemoveKeyUpHandler(aHandler);
+end;
+
+procedure TCustomSynFMXEdit.RemoveMouseCursorHandler(aHandler: TMouseCursorEvent);
+begin
+  FKbdHandler.RemoveMouseCursorHandler(aHandler);
+end;
+
+procedure TCustomSynFMXEdit.RemoveMouseDownHandler(aHandler: TMouseEvent);
+begin
+  FKbdHandler.RemoveMouseDownHandler(aHandler);
+end;
+
+procedure TCustomSynFMXEdit.RemoveMouseUpHandler(aHandler: TMouseEvent);
+begin
+  FKbdHandler.RemoveMouseUpHandler(aHandler);
 end;
 
 procedure TCustomSynFMXEdit.RegisterCommandHandler(
