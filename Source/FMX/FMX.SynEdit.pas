@@ -69,6 +69,7 @@ type
     FRightEdge: Integer;
     FRightEdgeColor: TColor;
     FActiveLineColor: TColor;
+    FTextHint: string;
     FOptions: TSynEditorOptions;
     FScrollOptions: TSynEditorScrollOptions;
     FSelectedColor: TSynSelectedColor;
@@ -140,6 +141,8 @@ type
     procedure SetOptions(Value: TSynEditorOptions);
     procedure SetScrollOptions(Value: TSynEditorScrollOptions);
     procedure SetActiveLineColor(Value: TColor);
+    procedure SetTextHint(const Value: string);
+    procedure PaintTextHint(Canvas: TCanvas);
     function GetLineCount: NativeInt;
     function GetCanUndo: Boolean;
     function GetCanRedo: Boolean;
@@ -362,6 +365,7 @@ type
       default clSilver;
     property ActiveLineColor: TColor read FActiveLineColor
       write SetActiveLineColor default clNone;
+    property TextHint: string read FTextHint write SetTextHint;
     property Options: TSynEditorOptions read FOptions write SetOptions
       default SYNEDIT_DEFAULT_OPTIONS;
     property SearchEngine: TSynEditSearchCustom read FSearchEngine
@@ -524,6 +528,7 @@ begin
   FRightEdge := 80;
   FRightEdgeColor := clSilver;
   FActiveLineColor := clNone;
+  FTextHint := string.Empty;
   FOptions := SYNEDIT_DEFAULT_OPTIONS;
   FScrollOptions := SYNEDIT_DEFAULT_SCROLLOPTIONS;
   FSelectedColor := TSynSelectedColor.Create;
@@ -851,6 +856,7 @@ function TCustomSynFMXEdit.PixelToBufferCoord(X, Y: Single): TBufferCoord;
 var
   Row, Col: Integer;
   DC: TDisplayCoord;
+  LineLen: NativeInt;
 begin
   if FWordWrap and Assigned(FWordWrapHelper) then
   begin
@@ -867,6 +873,15 @@ begin
     Result.Char := ToInt32(Max(1, FLeftChar + Trunc((X - FTextAreaLeft) / FCharWidth)));
     Row := ToInt32(Max(1, FTopLine + Trunc(Y / FLineHeight)));
     Result.Line := Max(1, Min(RowToLine(Row), FLines.CountNative));
+  end;
+
+  if not (eoScrollPastEol in FScrollOptions) then
+  begin
+    if (Result.Line >= 1) and (Result.Line <= FLines.CountNative) then
+      LineLen := Length(FLines[Result.Line - 1])
+    else
+      LineLen := 0;
+    Result.Char := Min(Result.Char, LineLen + 1);
   end;
 end;
 
@@ -902,6 +917,7 @@ begin
 
   PaintGutter(Canvas, FirstLine, LastLine);
   PaintTextLines(Canvas, FirstLine, LastLine);
+  PaintTextHint(Canvas);
 
   // Right edge
   if FRightEdge > 0 then
@@ -914,7 +930,8 @@ begin
   end;
 
   // Plugin AfterPaint hooks
-  DoPluginAfterPaint(Canvas, LocalRect, RowToLine(FirstLine), RowToLine(LastLine));
+  if LastLine >= FirstLine then
+    DoPluginAfterPaint(Canvas, LocalRect, RowToLine(FirstLine), RowToLine(LastLine));
 
   if FCaretVisible and FCaretBlinkOn then
     PaintCaret(Canvas);
@@ -1358,21 +1375,17 @@ var
   Renderer: TSynFMXRenderer;
   Pt: TPointF;
   R: TRectF;
-  I: NativeInt;
 begin
   Renderer := TSynFMXRenderer(FRenderer);
-  for I := 0 to FSelections.Count - 1 do
+  Pt := BufferCoordToPixel(FSelection.Caret);
+  if (Pt.X >= FTextAreaLeft) and (Pt.X < Width) and
+    (Pt.Y >= 0) and (Pt.Y < Height) then
   begin
-    Pt := BufferCoordToPixel(FSelections[I].Caret);
-    if (Pt.X >= FTextAreaLeft) and (Pt.X < Width) and
-      (Pt.Y >= 0) and (Pt.Y < Height) then
-    begin
-      if FInsertMode then
-        R := RectF(Pt.X, Pt.Y, Pt.X + 2, Pt.Y + FLineHeight)
-      else
-        R := RectF(Pt.X, Pt.Y, Pt.X + FCharWidth, Pt.Y + FLineHeight);
-      Renderer.FillRect(Canvas, R, TAlphaColors.Black);
-    end;
+    if FInsertMode then
+      R := RectF(Pt.X, Pt.Y, Pt.X + 2, Pt.Y + FLineHeight)
+    else
+      R := RectF(Pt.X, Pt.Y, Pt.X + FCharWidth, Pt.Y + FLineHeight);
+    Renderer.FillRect(Canvas, R, TAlphaColors.Black);
   end;
 end;
 
@@ -3274,6 +3287,27 @@ begin
     FActiveLineColor := Value;
     Repaint;
   end;
+end;
+
+procedure TCustomSynFMXEdit.SetTextHint(const Value: string);
+begin
+  if FTextHint <> Value then
+  begin
+    FTextHint := Value;
+    Repaint;
+  end;
+end;
+
+procedure TCustomSynFMXEdit.PaintTextHint(Canvas: TCanvas);
+var
+  Renderer: TSynFMXRenderer;
+begin
+  if FTextHint.IsEmpty or (not Text.IsEmpty) then
+    Exit;
+
+  Renderer := TSynFMXRenderer(FRenderer);
+  Renderer.PaintToken(Canvas, FTextAreaLeft, 0, FTextHint, TAlphaColors.Black,
+    TAlphaColors.Null, []);
 end;
 
 procedure TCustomSynFMXEdit.SetOptions(Value: TSynEditorOptions);
