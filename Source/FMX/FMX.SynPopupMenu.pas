@@ -79,7 +79,7 @@ var
   end;
 
   procedure AddAction(ActionClass: TBasicActionClass; Entry: TSynFMXMenuEntry;
-    const ACaption, AHint: string; AShortCut: TShortCut);
+    const ACaption, AHint: string);
   var
     Action: TCustomAction;
     Item: TMenuItem;
@@ -87,7 +87,6 @@ var
     Action := TCustomAction(ActionClass.Create(Self));
     Action.Caption := ACaption;
     Action.Hint := AHint;
-    Action.ShortCut := AShortCut;
     Item := TMenuItem.Create(Self);
     Item.Action := Action;
     FDefaultItems[Entry] := Item;
@@ -105,21 +104,21 @@ begin
   if not FEmpty and (FDefaultPopupMenu = dpmAfter) then
     AddSeparator;
   AddAction(TSynFMXEditUndo, meUndo, '&Undo',
-    'Undo|Reverts the last action', ShortCut(Ord('Z'), [ssCtrl]));
+    'Undo|Reverts the last action');
   AddAction(TSynFMXEditRedo, meRedo, '&Redo',
-    'Redo|Redo last action', ShortCut(Ord('Z'), [ssCtrl, ssShift]));
+    'Redo|Redo last action');
   AddSeparator;
   AddAction(TSynFMXEditCut, meCut, 'Cu&t',
-    'Cut|Cuts the selection and puts it on the Clipboard', ShortCut(Ord('X'), [ssCtrl]));
+    'Cut|Cuts the selection and puts it on the Clipboard');
   AddAction(TSynFMXEditCopy, meCopy, '&Copy',
-    'Copy|Copies the selection and puts it on the Clipboard', ShortCut(Ord('C'), [ssCtrl]));
+    'Copy|Copies the selection and puts it on the Clipboard');
   AddAction(TSynFMXEditPaste, mePaste, '&Paste',
-    'Paste|Inserts Clipboard contents', ShortCut(Ord('V'), [ssCtrl]));
+    'Paste|Inserts Clipboard contents');
   AddSeparator;
   AddAction(TSynFMXEditDelete, meDelete, '&Delete',
-    'Delete|Erases the selection', ShortCut(vkDelete, []));
+    'Delete|Erases the selection');
   AddAction(TSynFMXEditSelectAll, meSelectAll, 'Select &All',
-    'Select All|Selects the entire document', ShortCut(Ord('A'), [ssCtrl]));
+    'Select All|Selects the entire document');
   if not FEmpty and (FDefaultPopupMenu = dpmBefore) then
     AddSeparator;
 end;
