@@ -65,6 +65,7 @@ begin
   FEditor := AEditor as TCustomSynFMXEdit;
 
   FVScrollBar := TScrollBar.Create(FEditor);
+  FVScrollBar.Stored := False;
   FVScrollBar.Parent := FEditor;
   FVScrollBar.Orientation := TOrientation.Vertical;
   FVScrollBar.Align := TAlignLayout.Right;
@@ -74,6 +75,7 @@ begin
   FVScrollBar.OnChange := VScrollChange;
 
   FHScrollBar := TScrollBar.Create(FEditor);
+  FHScrollBar.Stored := False; 
   FHScrollBar.Parent := FEditor;
   FHScrollBar.Orientation := TOrientation.Horizontal;
   FHScrollBar.Align := TAlignLayout.Bottom;
