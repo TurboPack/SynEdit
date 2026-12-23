@@ -69,6 +69,8 @@ type
     FRightEdge: Integer;
     FRightEdgeColor: TColor;
     FActiveLineColor: TColor;
+    FColor: TColor;
+    FFontColor: TColor;
     FTextHint: string;
     FOptions: TSynEditorOptions;
     FScrollOptions: TSynEditorScrollOptions;
@@ -141,6 +143,10 @@ type
     procedure SetOptions(Value: TSynEditorOptions);
     procedure SetScrollOptions(Value: TSynEditorScrollOptions);
     procedure SetActiveLineColor(Value: TColor);
+    procedure SetColor(Value: TColor);
+    procedure SetFontColor(Value: TColor);
+    function GetBackgroundColor: TAlphaColor;
+    function GetTextColor: TAlphaColor;
     procedure SetTextHint(const Value: string);
     procedure PaintTextHint(Canvas: TCanvas);
     function GetLineCount: NativeInt;
@@ -365,6 +371,9 @@ type
       default clSilver;
     property ActiveLineColor: TColor read FActiveLineColor
       write SetActiveLineColor default clNone;
+    property Color: TColor read FColor write SetColor default clNone;
+    property FontColor: TColor read FFontColor write SetFontColor
+      default clNone;
     property TextHint: string read FTextHint write SetTextHint;
     property Options: TSynEditorOptions read FOptions write SetOptions
       default SYNEDIT_DEFAULT_OPTIONS;
@@ -441,6 +450,8 @@ type
     property RightEdge;
     property RightEdgeColor;
     property ActiveLineColor;
+    property Color;
+    property FontColor;
     property Options;
     property CodeFolding;
     property Gutter;
@@ -528,6 +539,8 @@ begin
   FRightEdge := 80;
   FRightEdgeColor := clSilver;
   FActiveLineColor := clNone;
+  FColor := clNone;
+  FFontColor := clNone;
   FTextHint := string.Empty;
   FOptions := SYNEDIT_DEFAULT_OPTIONS;
   FScrollOptions := SYNEDIT_DEFAULT_SCROLLOPTIONS;
@@ -901,11 +914,7 @@ begin
   Renderer := TSynFMXRenderer(FRenderer);
 
   // Background
-  BGColor := TAlphaColors.White;
-  if (FHighlighter <> nil) and (FHighlighter.WhitespaceAttribute <> nil) and
-    (FHighlighter.WhitespaceAttribute.Background <> clNone)
-  then
-    BGColor := TColorToAlphaColor(FHighlighter.WhitespaceAttribute.Background);
+  BGColor := GetBackgroundColor;
 
   R := LocalRect;
   Renderer.FillRect(Canvas, R, BGColor);
@@ -1244,13 +1253,13 @@ begin
         begin
           ForeColor := TColorToAlphaColor(Attr.Foreground);
           if ForeColor = TAlphaColors.Null then
-            ForeColor := TAlphaColors.Black;
+            ForeColor := GetTextColor;
           BackColor := TColorToAlphaColor(Attr.Background);
           Style := Attr.Style;
         end
         else
         begin
-          ForeColor := TAlphaColors.Black;
+          ForeColor := GetTextColor;
           BackColor := TAlphaColors.Null;
           Style := [];
         end;
@@ -1337,7 +1346,7 @@ begin
         begin
           var PreLen := SelStart - VisStart;
           Renderer.PaintToken(Canvas, X, Y,
-            Copy(VisText, 1, PreLen), TAlphaColors.Black,
+            Copy(VisText, 1, PreLen), GetTextColor,
             TAlphaColors.Null, []);
           X := X + PreLen * FCharWidth;
           VisText := Copy(VisText, PreLen + 1, MaxInt);
@@ -1359,10 +1368,10 @@ begin
         // Part after selection
         if VisText <> '' then
           Renderer.PaintToken(Canvas, X, Y,
-            VisText, TAlphaColors.Black, TAlphaColors.Null, []);
+            VisText, GetTextColor, TAlphaColors.Null, []);
       end
       else
-        Renderer.PaintToken(Canvas, X, Y, VisText, TAlphaColors.Black,
+        Renderer.PaintToken(Canvas, X, Y, VisText, GetTextColor,
           TAlphaColors.Null, []);
     end;
 
@@ -1385,7 +1394,7 @@ begin
       R := RectF(Pt.X, Pt.Y, Pt.X + 2, Pt.Y + FLineHeight)
     else
       R := RectF(Pt.X, Pt.Y, Pt.X + FCharWidth, Pt.Y + FLineHeight);
-    Renderer.FillRect(Canvas, R, TAlphaColors.Black);
+    Renderer.FillRect(Canvas, R, GetTextColor);
   end;
 end;
 
@@ -2986,7 +2995,7 @@ begin
   DragData.Highlighter := FHighlighter;
   DragData.FontFamily := FFont.Family;
   DragData.FontSize := Round32(FFont.Size);
-  DragData.BackgroundColor := TAlphaColors.White;
+  DragData.BackgroundColor := GetBackgroundColor;
   DragData.UseBackground := not (eoNoHTMLBackground in FOptions);
 
   FIsDragSource := True;
@@ -3280,6 +3289,43 @@ begin
   end;
 end;
 
+function TCustomSynFMXEdit.GetBackgroundColor: TAlphaColor;
+begin
+  if FColor <> clNone then
+    Result := TColorToAlphaColor(FColor)
+  else if Assigned(FHighlighter) and Assigned(FHighlighter.WhitespaceAttribute) and
+    (FHighlighter.WhitespaceAttribute.Background <> clNone) then
+    Result := TColorToAlphaColor(FHighlighter.WhitespaceAttribute.Background)
+  else
+    Result := TColorToAlphaColor(clWindow);
+end;
+
+function TCustomSynFMXEdit.GetTextColor: TAlphaColor;
+begin
+  if FFontColor <> clNone then
+    Result := TColorToAlphaColor(FFontColor)
+  else
+    Result := TColorToAlphaColor(clWindowText);
+end;
+
+procedure TCustomSynFMXEdit.SetColor(Value: TColor);
+begin
+  if FColor <> Value then
+  begin
+    FColor := Value;
+    Repaint;
+  end;
+end;
+
+procedure TCustomSynFMXEdit.SetFontColor(Value: TColor);
+begin
+  if FFontColor <> Value then
+  begin
+    FFontColor := Value;
+    Repaint;
+  end;
+end;
+
 procedure TCustomSynFMXEdit.SetActiveLineColor(Value: TColor);
 begin
   if FActiveLineColor <> Value then
@@ -3299,14 +3345,31 @@ begin
 end;
 
 procedure TCustomSynFMXEdit.PaintTextHint(Canvas: TCanvas);
+const
+  cHintOpacity = 0.6;
 var
+  lColor: TAlphaColorRec;
+  lHint: string;
+  lMaxChars: Integer;
   Renderer: TSynFMXRenderer;
 begin
   if FTextHint.IsEmpty or (not Text.IsEmpty) then
     Exit;
 
   Renderer := TSynFMXRenderer(FRenderer);
-  Renderer.PaintToken(Canvas, FTextAreaLeft, 0, FTextHint, TAlphaColors.Black,
+  lHint := FTextHint;
+  if Renderer.CharWidth > 0 then
+  begin
+    lMaxChars := Trunc((Width - FTextAreaLeft) / Renderer.CharWidth) - 1;
+    if lMaxChars < 1 then
+      Exit;
+
+    if lHint.Length > lMaxChars then
+      lHint := lHint.Substring(0, lMaxChars);
+  end;
+  lColor.Color := GetTextColor;
+  lColor.A := Round(lColor.A * cHintOpacity);
+  Renderer.PaintToken(Canvas, FTextAreaLeft, 0, lHint, lColor.Color,
     TAlphaColors.Null, []);
 end;
 
