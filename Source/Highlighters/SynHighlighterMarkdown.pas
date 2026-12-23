@@ -275,6 +275,8 @@ begin
 
   FBrackets := '<>()[]{}';
   FCaseSensitive := True;
+
+  SetAttributesOnChange(DefHighlightChange);
 end;
 
 function TSynMarkdownSyn.DeleteProc: Boolean;
