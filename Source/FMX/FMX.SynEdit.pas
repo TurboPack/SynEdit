@@ -3360,7 +3360,7 @@ begin
   lHint := FTextHint;
   if Renderer.CharWidth > 0 then
   begin
-    lMaxChars := Trunc((Width - FTextAreaLeft) / Renderer.CharWidth) - 1;
+    lMaxChars := Trunc32((Width - FTextAreaLeft) / Renderer.CharWidth) - 1;
     if lMaxChars < 1 then
       Exit;
 
@@ -3368,7 +3368,7 @@ begin
       lHint := lHint.Substring(0, lMaxChars);
   end;
   lColor.Color := GetTextColor;
-  lColor.A := Round(lColor.A * cHintOpacity);
+  lColor.A := ToUInt8(Round(lColor.A * cHintOpacity));
   Renderer.PaintToken(Canvas, FTextAreaLeft, 0, lHint, lColor.Color,
     TAlphaColors.Null, []);
 end;
