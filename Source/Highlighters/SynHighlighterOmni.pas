@@ -369,7 +369,6 @@ begin
   AddAttribute(FSymbolAttri);
   FPreprocessorAttri := TSynHighlighterAttributes.Create(SYNS_AttrPreprocessor, SYNS_FriendlyAttrPreprocessor);
   AddAttribute(FPreprocessorAttri);
-  SetAttributesOnChange(DefHighlightChange);
   FLabelAttri := TSynHighlighterAttributes.Create(SYNS_AttrLabel, SYNS_AttrLabel);
   AddAttribute(FLabelAttri);
   FHexAttri := TSynHighlighterAttributes.Create(SYNS_AttrHexadecimal, SYNS_FriendlyAttrHexadecimal);
@@ -380,6 +379,7 @@ begin
   AddAttribute(FVariableAttri);
   FAttributeAttri := TSynHighlighterAttributes.Create(SYNS_AttrAttribute, SYNS_FriendlyAttrAttribute);
   AddAttribute(FAttributeAttri);
+  SetAttributesOnChange(DefHighlightChange);
   FStringDelim := [sdSingleQuote];
   FStringDelimCh := '''';
   FRange := rsUnknown;

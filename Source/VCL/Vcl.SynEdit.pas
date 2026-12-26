@@ -4032,8 +4032,29 @@ begin
 end;
 
 procedure TCustomSynEdit.SetFontQuality(AValue: TFontQuality);
+var
+  OldFontSize: Integer;
+  OldGutterFontSize: Integer;
 begin
+  if fFontQuality = AValue then
+    Exit;
+
+  // First, because the OnChange handlers of both fonts copy it back into the font
+  fFontQuality := AValue;
+  // The handlers also store the sizes ZoomReset returns to
+  OldFontSize := FOrigFontSize;
+  OldGutterFontSize := FOrigGutterFontSize;
   Font.Quality := AValue;
+  Gutter.Font.Quality := AValue;
+  FOrigFontSize := OldFontSize;
+  FOrigGutterFontSize := OldGutterFontSize;
+
+  // Character widths can change while the wrap width does not
+  if WordWrap then
+  begin
+    fWordWrapPlugin.Reset;
+    SizeOrFontChanged(True);
+  end;
 end;
 
 procedure TCustomSynEdit.SetName(const Value: TComponentName);
