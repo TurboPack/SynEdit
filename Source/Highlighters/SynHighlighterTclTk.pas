@@ -332,13 +332,13 @@ begin
   AddAttribute(fStringAttri);
   fSymbolAttri := TSynHighlighterAttributes.Create(SYNS_AttrSymbol, SYNS_FriendlyAttrSymbol);
   AddAttribute(fSymbolAttri);
-  SetAttributesOnChange(DefHighlightChange);
   fOptionsAttri := TSynHighlighterAttributes.Create(SYNS_AttrOptions, SYNS_FriendlyAttrOptions);
   AddAttribute(fOptionsAttri);
   fVariableAttri := TSynHighlighterAttributes.Create(SYNS_AttrVariable, SYNS_FriendlyAttrVariable);
   AddAttribute(fVariableAttri);
   fPathAttri := TSynHighlighterAttributes.Create(SYNS_AttrPath, SYNS_FriendlyAttrPath);
   AddAttribute(fPathAttri);
+  SetAttributesOnChange(DefHighlightChange);
 
   fRange := rsUnknown;
   fDefaultFilter := SYNS_FilterTclTk;
