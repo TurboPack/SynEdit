@@ -2403,6 +2403,8 @@ begin
 
   //Create the RenderTarget
   RT := TSynDWrite.RenderTarget;
+  // Every time, because all editors share the render target
+  RT.SetTextAntialiasMode(FTextFormat.TextAntialiasMode);
   RT.BindDC(Canvas.Handle, rcClip);
   RT.BeginDraw;
   RT.SetTransform(TD2DMatrix3X2F.Translation(-rcClip.Left, -rcClip.Top));
@@ -8607,6 +8609,7 @@ begin
   Layout.SetFontStyle(FontStyle, 1, S.Length);
   RT := TSynDWrite.RenderTarget;
   RT.SetTransform(TD2DMatrix3X2F.Identity);
+  RT.SetTextAntialiasMode(FTextFormat.TextAntialiasMode);
   RT.BindDC(Canvas.Handle, ClipR);
   RT.BeginDraw;
   if BkgColor <> clNone then
